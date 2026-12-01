@@ -1,12 +1,12 @@
 
 public class Equipment {
 
-    private String id;
-    private String name;
-    private String model;
-    private String installationId;
-    private boolean status;
-    private String lastMaintenanceDate;
+    protected String id;
+    protected String name;
+    protected String model;
+    protected String installationId;
+    protected boolean status;
+    protected String lastMaintenanceDate;
 
     public Equipment(String id, String name, String model,String installationId,boolean status,String lastMaintenanceDate) {
         this.id = id;
@@ -17,7 +17,7 @@ public class Equipment {
         this.lastMaintenanceDate = lastMaintenanceDate;
     }
 
-    public String getId() {
+   public String getId() {
         return id;
     }
 
