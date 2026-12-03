@@ -5,28 +5,28 @@ public class Anomaly implements Identifiable {
     public static final String status_active = "active";
     public static final String status_closed = "closed";
     private final String id;
-    private final String equipmentId;
-    private final String readingId;
-    private final String thresholdId;
+    private final Equipment equipment;
+    private final Reading reading;
+    private final Threshold threshold;
     private String description;
     private String severity;
     private String detectionDate;
     private String closureDate;
     private String status;
 
-    public Anomaly(String id, String equipmentId, String readingId,
-            String thresholdId, String description, String severity,
+    public Anomaly(String id, Equipment equipment, Reading reading,
+            Threshold threshold, String description, String severity,
             String detectionDate, String closureDate, String status) {
 
-        if (id.isEmpty() || equipmentId.isEmpty()) {
+        if (id.isEmpty() || (equipment.getId()).isEmpty()) {
             throw new IllegalArgumentException("Anomaly must have an id and an equipment id");
         }
 
-        if (readingId.isEmpty()) {
+        if ((reading.getId()).isEmpty()) {
             throw new IllegalArgumentException("Anomaly must reference a reading");
         }
 
-        if (thresholdId.isEmpty()) {
+        if ((threshold.getId()).isEmpty()) {
             throw new IllegalArgumentException("Anomaly must reference a threshold");
         }
 
@@ -43,9 +43,9 @@ public class Anomaly implements Identifiable {
         }
 
         this.id = id;
-        this.equipmentId = equipmentId;
-        this.readingId = readingId;
-        this.thresholdId = thresholdId;
+        this.equipment = equipment;
+        this.reading = reading;
+        this.threshold = threshold;
         this.description = description;
         this.severity = severity;
         this.detectionDate = detectionDate;
@@ -54,21 +54,56 @@ public class Anomaly implements Identifiable {
     }
 
     @Override
-    public String getId() {return id;}
-    public String getEquipmentId() {return equipmentId;}
-    public String getReadingId() {return readingId;}
-    public String getThresholdId() {return thresholdId;}
-    public String getDescription() {return description;}
-    public String getSeverity() {return severity;}
-    public String getDetectionDate() {return detectionDate;}
-    public String getClosureDate() {return closureDate;}
-    public void setClosureDate(String date) {this.closureDate = date;}
-    public String getStatus() {return status;}
-    public void setStatus(String status) {this.status = status;}
-    public boolean isActive() {return status_active.equals(status);}
-    
-    public boolean isSameProblem(String equipmentId, String thresholdId) {
-        return (this.equipmentId.equals(equipmentId)) && (this.thresholdId.equals(thresholdId));
+    public String getId() {
+        return id;
+    }
+
+    public String getEquipmentId() {
+        return equipment.getId();
+    }
+
+    public String getReadingId() {
+        return reading.getId();
+    }
+
+    public String getThresholdId() {
+        return threshold.getId();
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
+    public String getDetectionDate() {
+        return detectionDate;
+    }
+
+    public String getClosureDate() {
+        return closureDate;
+    }
+
+    public void setClosureDate(String date) {
+        this.closureDate = date;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public boolean isActive() {
+        return status_active.equals(status);
+    }
+
+    public boolean isSameProblem(Equipment equipment, Threshold threshold) {
+        return ((this.getEquipmentId()).equals(equipment.getId())) && ((this.getThresholdId()).equals(threshold.getId()));
     }
 
     public void close(String closureDate) {
@@ -100,7 +135,7 @@ public class Anomaly implements Identifiable {
 
     @Override
     public String toString() {
-        return "Anomaly " + id + "{\n  equipmentId = " + equipmentId + "\n  severity = " + severity + "\n  status = " + status + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = " + description + "\n}";
+        return "Anomaly " + id + "{\n  equipmentId = " + getEquipmentId() + "\n  severity = " + severity + "\n  status = " + status + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = " + description + "\n}";
     }
 
 }

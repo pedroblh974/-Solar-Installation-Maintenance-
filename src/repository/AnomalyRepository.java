@@ -1,8 +1,9 @@
+package repository;
 
 import java.util.ArrayList;
 import model.Anomaly;
 
-class AnomalyRepository {
+public class AnomalyRepository {
 
     ArrayList<Anomaly> anomalyList = new ArrayList<>();
 
@@ -17,6 +18,28 @@ class AnomalyRepository {
             }
         }
         return null;
+    }
+
+
+    public Anomaly findActive(Equipment equipment, Unit unit) {
+        for (Anomaly a : anomalyList) {
+            if (a != null && a.getStatus() == "active" && (a.getEquipment()).equals(equipment)
+                    && a.getReading().getUnit() == unit) {
+                return a;
+            }
+        }
+        return null;    
+    }
+
+    public Anomaly[] getActive() {
+        Anomaly[] result = new Anomaly[100];
+        for (Anomaly a : anomalys) {
+            if (a != null && a.getStatus()) {
+                result[count] = a;
+                count++;
+            }
+        }
+        return result;
     }
 
     public ArrayList<Anomaly> getAllAnomalys() {

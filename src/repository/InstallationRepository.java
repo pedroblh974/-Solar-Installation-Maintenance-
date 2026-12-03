@@ -1,25 +1,32 @@
 import java.util.ArrayList;
-class InstallationRepository {
-    ArrayList<Installation> installationList = new ArrayList<>();
-
-    public void addInstallation(Installation installation) {
-        installationList.add(installation);
-    }
-
-    public Installation getInstallationById(String id) {
-        for (Installation installation : installationList) {
-            if (installation.getId().equals(id)) {
-                return installation;
+ public class InstallationRepository {
+        private ArrayList<Installation> installations;
+    
+        public InstallationRepository() {
+            this.installations = new ArrayList<>();
+        }
+    
+        public void addInstallation(Installation installation) {
+            installations.add(installation);
+        }
+    
+        public Installation getInstallationById(String id) {
+            for (Installation installation : installations) {
+                if (installation.getId().equals(id)) {
+                    return installation;
+                }
+            }
+            return null;
+        }
+    
+        public ArrayList<Installation> getAllInstallations() {
+            return installations;
+        }
+    
+        public void removeInstallationById(String id) {
+           Intallation installation = getInstallationById(id);
+            if (installation != null) {
+                installations.remove(installation);
             }
         }
-        return null;
     }
-
-    public List<Installation> getAllInstallations() {
-        return new ArrayList<>(installationList);
-    }
-    public void removeInstallation(String id) {
-        installationList.removeIf(installation -> installation.getId().equals(id));
-    }
-    
-}

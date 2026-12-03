@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 package model;
 public class Equipment {
+=======
+
+public abstract class Equipment {
+>>>>>>> fb6ccfd157d501c0da3cdb7a4e9391d135aa539b
 
     protected String id;
     protected String name;
@@ -16,7 +21,7 @@ public class Equipment {
         this.status = status;
         this.lastMaintenanceDate = lastMaintenanceDate;
     }
-
+    @override
    public String getId() {
         return id;
     }

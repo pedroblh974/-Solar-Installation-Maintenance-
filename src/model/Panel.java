@@ -24,26 +24,69 @@ public class Panel extends Equipment {
     public double getRatedPowerW() {
         return ratedPowerW;
     }
+    public void setRatedPowerW(double ratedPowerW) {
+        this.ratedPowerW = ratedPowerW;
+    }
+
     public String getType() {
         return type;
     }
+    public void setType(String type) {
+        this.type = type;
+    }
+
     public double getVoltageVmp() {
         return voltageVmp;
     }
+    public void setVoltageVmp(double voltageVmp) {
+        this.voltageVmp = voltageVmp;
+    }
+
     public double getCurrentImp() {
         return currentImp;
     }
+    public void setCurrentImp(double currentImp) {
+        this.currentImp = currentImp;
+    }
+
     public double getOpenCircuitVoltage() {
         return openCircuitVoltage;
     }
+    public void setOpenCircuitVoltage(double openCircuitVoltage) {
+        this.openCircuitVoltage = openCircuitVoltage;
+    }
+
     public double getShortCircuitCurrent() {
         return shortCircuitCurrent;
     }
+    public void setShortCircuitCurrent(double shortCircuitCurrent) {
+        this.shortCircuitCurrent = shortCircuitCurrent;
+    }
+
     public double getEfficiency() {
         return efficiency;
     }
+    public void setEfficiency(double efficiency) {
+        this.efficiency = efficiency;
+    }
+
     public double getTilt() {
         return tilt;
+    }
+    public void setTilt(double tilt) {
+        this.tilt = tilt;
+    }
+
+    public double calculateMaximumPower(){
+        return voltageVmp * currentImp;
+    }
+
+    public boolean isEfficiencyAcceptable(double minimumEfficiency){
+        return efficiency >= minimumEfficiency;
+    }
+
+    public boolean isVoltageCompatible(double maxVoltage){
+        return openCircuitVoltage <= maxVoltage;
     }
     
 } 

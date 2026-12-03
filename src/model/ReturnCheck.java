@@ -1,44 +1,41 @@
 package model;
+public class ReturnCheck implements Identifiable{
+    private final String id;
+    private final Intervention intervention;
+    private final String checkDate;
+    private final String checker;
+    private final boolean result;
+    private final Reading reading;
+    private final String comment;
 
-public class ReturnCheck {
-    private String id;
-    private String inteventionId;
-    private String checkDate;
-    private String checher;
-    private String result;
-    private boolean newReadingId;
-    private String comment;
-
-    public ReturnCheck(String name, String id, String inteventionId, String checkDate, String checher, String result, boolean newReadingId, String comment) {
+    public ReturnCheck(String id, Intervention intervention, String checkDate, String checker, boolean result, Reading reading, String comment) {
         this.id = id;
-        this.inteventionId = inteventionId;
+        this.intervention = intervention;
         this.checkDate = checkDate;
-        this.checher = checher;
+        this.checker = checker;
         this.result = result;
-        this.newReadingId = newReadingId;
+        this.reading = reading;
         this.comment = comment;
     }
-    public void getid() {
-        return id;
-    }
-    public void getinteventionId() {
-        return inteventionId;
-    }
-    public void getcheckDate() {
-        return checkDate;
-    }
-    public void getchecher() {
-        return checher;
-    }
-    public void getresult() {
-        return result;
-    }
-    public void getnewReadingId() {
-        return newReadingId;
-    }
-
-    public void getcomment() {
-        return comment;
-    }
+    @Override
+    public String getId() {return id;}
+    public String getinteventionId() {return intervention.getId();}
+    public String getcheckDate() {return checkDate;}
+    public String getchecker() {return checker;}
+    public boolean getresult() {return result;}
+    public String getnewReadingId() {return reading.getId();}
+    public String getcomment() {return comment;}
     
+
+    @Override
+    public String toString() {
+        String r;
+        if(result){
+            r = "Success";
+        }else{
+            r = "Fail";
+        }
+        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + ((String) (reading.getValue())) + " "
+                + ((String) (reading.getUnit())) + "]  comment: " + comment;
+    }
 }
