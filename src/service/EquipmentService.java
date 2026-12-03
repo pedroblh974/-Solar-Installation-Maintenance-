@@ -37,4 +37,103 @@ public class EquipmentService {
         }
     }
 
+    public double calculateUsableCapacity(String id){
+        Equipment equipment = repository.getEqquipmentById(id);
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.calculateUsableCapacity();
+        }
+        return 0.0;
+    }
+
+    public double calculateMaxChargePower(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.calculateMaxChargePower();
+        }
+        return 0.0;
+    }
+
+    public double calculateMaxDischargePower(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.calculateMaxDischargePower();
+        }
+        return 0.0;
+    }
+
+    public boolean isCycleLimitReached(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.isCycleLimitReached();
+        }
+        return false;
+    }
+
+    public int calculateRemainingCycles(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.calculateRemainingCycles();
+        }
+        return 0;
+    }
+
+    public double calculateMaximumPower(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Panel) {
+            Panel panel = (Panel) equipment;
+            return panel.calculateMaximumPower();
+        }
+        return 0.0;
+    }
+
+    public boolean isPanelEfficiencyAcceptable(String id, double minimumEfficiency){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Panel) {
+            Panel panel = (Panel) equipment;
+            return panel.isEfficiencyAcceptable(minimumEfficiency);
+        }
+        return false;
+    }
+
+    public boolean isPanelVoltageCompatible(String id, double maxVoltage){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Panel) {
+            Panel panel = (Panel) equipment;
+            return panel.isVoltageCompatible(maxVoltage);
+        }
+        return false;
+    }
+    
+    Public double calculateMaxInputPower(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Inverter) {
+            Inverter inverter = (Inverter) equipment;
+            return inverter.calculateMaxInputPower();
+        }
+        return 0.0;
+    }
+
+    public double calculateRatedOutputPowerW(String id){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Inverter) {
+            Inverter inverter = (Inverter) equipment;
+            return inverter.calculateRatedOutputPowerW();
+        }
+        return 0.0;
+    }
+
+    public boolean isInverterEfficiencyAcceptable(String id, double minimumEfficiency){
+        Equipment equipment = repository.getEquipmentById(id);
+        if (equipment instanceof Inverter) {
+            Inverter inverter = (Inverter) equipment;
+            return inverter.isEfficiencyAcceptable(minimumEfficiency);
+        }
+        return false;
+    }
+
 }

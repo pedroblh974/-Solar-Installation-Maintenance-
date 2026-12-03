@@ -24,34 +24,67 @@ public class Inverter extends Equipment {
     public double getEfficiency() {
         return efficiency;
     }
+    public void setEfficiency(double efficiency) {
+        this.efficiency = efficiency;
+    }
 
     public double getRatedPowerKw() {
         return ratedPowerKw;
+    }
+    public void setRatedPowerKw(double ratedPowerKw) {
+        this.ratedPowerKw = ratedPowerKw;
     }
 
     public double getMaxInputVoltage() {
         return maxInputVoltage;
     }
+    public void setMaxInputVoltage(double maxInputVoltage) {
+        this.maxInputVoltage = maxInputVoltage;
+    }
 
     public double getMaxInputCurrent() {
         return maxInputCurrent;
+    }
+    public void setMaxInputCurrent(double maxInputCurrent) {
+        this.maxInputCurrent = maxInputCurrent;
     }
 
     public double getOutputVoltage() {
         return outputVoltage;
     }
+    public void setOutputVoltage(double outputVoltage) {
+        this.outputVoltage = outputVoltage;
+    }
 
     public double getFrequencyHz() {
         return frequencyHz;
+    }
+    public void setFrequencyHz(double frequencyHz) {
+        this.frequencyHz = frequencyHz;
     }
 
     public int getPhases() {
         return phases;
     }
+    public void setPhases(int phases) {
+        this.phases = phases;
+    }
 
     public String getType() {
         return type;
     }
-
+    public void setType(String type) {
+        this.type = type;
+    }
     
+    public double calculateMaxInputPower() {
+        return maxInputVoltage * maxInputCurrent;
+    }
+
+    public double calculateRatedOutputPowerW() {
+        return ratedPowerKw * 1000; 
+    }
+
+    public boolean isEfficiencyAcceptable(double minimumEfficiency){
+        return efficiency >= minimumEfficiency;
 }

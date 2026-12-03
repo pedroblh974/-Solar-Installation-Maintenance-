@@ -1,5 +1,5 @@
 
-public class Equipment {
+public abstract class Equipment {
 
     protected String id;
     protected String name;
@@ -16,7 +16,7 @@ public class Equipment {
         this.status = status;
         this.lastMaintenanceDate = lastMaintenanceDate;
     }
-
+    @override
    public String getId() {
         return id;
     }
