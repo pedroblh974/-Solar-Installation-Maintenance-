@@ -1,3 +1,5 @@
+package model;
+
 public class Panel extends Equipment {
     private double ratedPowerW;
     private String type;

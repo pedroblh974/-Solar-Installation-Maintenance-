@@ -1,8 +1,12 @@
+
 import java.util.ArrayList;
+import model.Anomaly;
+
 class AnomalyRepository {
+
     ArrayList<Anomaly> anomalyList = new ArrayList<>();
 
-    public void addInstallation(Anomaly anomaly) {
+    public void addAnomaly(Anomaly anomaly) {
         anomalyList.add(anomaly);
     }
 
@@ -15,11 +19,8 @@ class AnomalyRepository {
         return null;
     }
 
-    public List<Anomaly> getAllAnomalys() {
+    public ArrayList<Anomaly> getAllAnomalys() {
         return new ArrayList<>(anomalyList);
     }
-    public void removeAnomaly(String id) {
-        anomalyList.removeIf(anomaly -> anomaly.getId().equals(id));
-    }
-    
+
 }

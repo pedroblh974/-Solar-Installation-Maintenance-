@@ -1,3 +1,5 @@
+package model;
+
 public class Inverter extends Equipment {
     private String type;
     private double ratedPowerKw;

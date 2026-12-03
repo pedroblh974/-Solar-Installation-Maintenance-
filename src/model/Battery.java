@@ -1,3 +1,5 @@
+package model;
+
 public class Battery extends Equipment {
     private double capacity;
     private double normalVoltage;

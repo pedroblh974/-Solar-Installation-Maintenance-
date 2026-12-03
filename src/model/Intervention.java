@@ -1,3 +1,5 @@
+package model;
+
 public class Intervention {
     private String id;
     private String anomalyId;
