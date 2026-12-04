@@ -1,4 +1,8 @@
+package service;
+
 import java.util.ArrayList;
+import model.Installation;
+import repository.InstallationRepository;
 
 public class InstallationService {
     private InstallationRepository repository;

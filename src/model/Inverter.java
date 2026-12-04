@@ -10,7 +10,7 @@ public class Inverter extends Equipment {
     private double frequencyHz;
     private int phases;                         
 
-    public Inverter(String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz, int phases ,String id, String name, String model,String installationId,boolean status,String lastMaintenanceDate) {
+    public Inverter(String id, String name, String model, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz, int phases) {
         super(id, name, model, installationId, status, lastMaintenanceDate);
         this.type = type;   
         this.ratedPowerKw = ratedPowerKw;
@@ -89,4 +89,5 @@ public class Inverter extends Equipment {
 
     public boolean isEfficiencyAcceptable(double minimumEfficiency){
         return efficiency >= minimumEfficiency;
+}
 }

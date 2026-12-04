@@ -66,6 +66,10 @@ public class Anomaly implements Identifiable {
         return reading.getId();
     }
 
+    public Reading getReading() {
+        return reading;
+    }
+
     public String getThresholdId() {
         return threshold.getId();
     }

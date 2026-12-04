@@ -1,4 +1,12 @@
+package ui;
+
 import java.util.Scanner;
+import model.Battery;
+import model.Equipment;
+import model.Inverter;
+import model.Panel;
+import service.EquipmentService;
+
 public class EquipmentMenu {
      public static void display(EquipmentService service) {
         Scanner sc = new Scanner(System.in);
@@ -25,6 +33,7 @@ public class EquipmentMenu {
                 String installationId = sc.nextLine();
                 System.out.println("Enter Equipment Status (true/false): ");
                 boolean status = sc.nextBoolean();
+                sc.nextLine();
                 System.out.println("Enter Last Maintenance Date: ");
                 String lastMaintenanceDate = sc.nextLine();
 
@@ -151,7 +160,7 @@ public class EquipmentMenu {
                 Equipment equipment = service.getEquipmentById(id);
                 if (equipment != null){
                 service.removeEquipmentById(id);
-                System.out.println("Equipment removed.")}
+                System.out.println("Equipment removed."); }
                 else {
                     System.out.println("Equipment not found.");
                 }
@@ -160,6 +169,7 @@ public class EquipmentMenu {
                 System.out.println("Invalid choice.Try again.");
             }
         }
+        sc.close();
      }
 
 }

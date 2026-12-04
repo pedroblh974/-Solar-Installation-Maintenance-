@@ -1,5 +1,9 @@
+package repository;
+
 import java.util.ArrayList;
- public class InstallationRepository {
+import model.Installation;
+
+public class InstallationRepository {
         private ArrayList<Installation> installations;
     
         public InstallationRepository() {
@@ -24,7 +28,7 @@ import java.util.ArrayList;
         }
     
         public void removeInstallationById(String id) {
-           Intallation installation = getInstallationById(id);
+           Installation installation = getInstallationById(id);
             if (installation != null) {
                 installations.remove(installation);
             }

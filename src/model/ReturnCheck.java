@@ -35,7 +35,7 @@ public class ReturnCheck implements Identifiable{
         }else{
             r = "Fail";
         }
-        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + ((String) (reading.getValue())) + " "
-                + ((String) (reading.getUnit())) + "]  comment: " + comment;
+        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + reading.getValue() + " "
+                + reading.getUnit() + "]  comment: " + comment;
     }
 }

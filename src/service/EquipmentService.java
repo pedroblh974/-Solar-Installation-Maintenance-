@@ -1,4 +1,12 @@
+package service;
+
 import java.util.ArrayList;
+import model.Battery;
+import model.Equipment;
+import model.Inverter;
+import model.Panel;
+import repository.EquipmentRepository;
+
 public class EquipmentService {
 
    private EquipmentRepository repository;
@@ -38,10 +46,10 @@ public class EquipmentService {
     }
 
     public double calculateUsableCapacity(String id){
-        Equipment equipment = repository.getEqquipmentById(id);
+        Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
-            return battery.calculateUsableCapacity();
+            return battery.calculateUsedCapacity();
         }
         return 0.0;
     }
@@ -109,7 +117,7 @@ public class EquipmentService {
         return false;
     }
     
-    Public double calculateMaxInputPower(String id){
+    public double calculateMaxInputPower(String id){
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Inverter) {
             Inverter inverter = (Inverter) equipment;

@@ -2,6 +2,7 @@ package repository;
 
 import java.util.ArrayList;
 import model.Anomaly;
+import model.Equipment;
 
 public class AnomalyRepository {
 
@@ -21,25 +22,28 @@ public class AnomalyRepository {
     }
 
 
-    public Anomaly findActive(Equipment equipment, Unit unit) {
+    public Anomaly findActive(Equipment equipment, String unit) {
         for (Anomaly a : anomalyList) {
-            if (a != null && a.getStatus() == "active" && (a.getEquipment()).equals(equipment)
-                    && a.getReading().getUnit() == unit) {
+            if (a != null && a.isActive() && a.getEquipmentId().equals(equipment.getId())
+                    && a.getReading().getUnit().equals(unit)) {
                 return a;
             }
         }
         return null;    
     }
 
+    public String nextId() {
+        return "AN-" + (anomalyList.size() + 1);
+    }
+
     public Anomaly[] getActive() {
-        Anomaly[] result = new Anomaly[100];
-        for (Anomaly a : anomalys) {
-            if (a != null && a.getStatus()) {
-                result[count] = a;
-                count++;
+        ArrayList<Anomaly> active = new ArrayList<>();
+        for (Anomaly a : anomalyList) {
+            if (a != null && a.isActive()) {
+                active.add(a);
             }
         }
-        return result;
+        return active.toArray(new Anomaly[0]);
     }
 
     public ArrayList<Anomaly> getAllAnomalys() {

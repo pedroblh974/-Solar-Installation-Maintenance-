@@ -1,4 +1,8 @@
+package repository;
+
 import java.util.ArrayList;
+import model.Equipment;
+
 public class EquipmentRepository {
     private ArrayList <Equipment> equipmentList;
     public EquipmentRepository() {
@@ -24,5 +28,4 @@ public class EquipmentRepository {
             equipmentList.remove(equipment);
         }
     }
-}
 }

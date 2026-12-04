@@ -1,4 +1,8 @@
+package ui;
+
 import java.util.Scanner;
+import model.Installation;
+import service.InstallationService;
 
 public class InstallationMenu{
 
@@ -25,6 +29,7 @@ public class InstallationMenu{
                 String name = sc.nextLine();
                 System.out.println("Enter Installation Capacity: ");
                 double capacity = sc.nextDouble();
+                sc.nextLine();
                 System.out.println("Enter Installation Location: ");
                 String location = sc.nextLine();
 
@@ -71,6 +76,7 @@ public class InstallationMenu{
             else if (choice != 0) {
                 System.out.println("Invalid choice. Try again.");
             }
+            sc.close();
 }
     }
 }

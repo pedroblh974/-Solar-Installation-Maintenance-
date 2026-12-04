@@ -8,6 +8,7 @@ public class Reading {
     private String dateTime;
     private String source;
     private String operator;
+    private Equipment equipment;
 
     public Reading(String id, String equipmentId, String metric, double value, String unit, String dateTime, String source, String operator) {
         this.id = id;
@@ -50,5 +51,13 @@ public class Reading {
 
     public String getOperator() {
         return operator;
+    }
+
+    public Equipment getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(Equipment equipment) {
+        this.equipment = equipment;
     }
 }
