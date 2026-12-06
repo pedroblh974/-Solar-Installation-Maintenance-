@@ -1,1 +1,150 @@
 package ui;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Scanner;
+import exception.SolarException;
+import model.Metric;
+import model.Reading;
+import model.Threshold;
+import service.ReadingService;
+
+public class ReadingMenu {
+
+    private final Scanner scanner;
+    private final ReadingService readingService;
+
+    public ReadingMenu(Scanner scanner, ReadingService readingService) {
+        this.scanner = scanner;
+        this.readingService = readingService;
+    }
+
+    public void run() {
+        boolean back = false;
+        while (!back) {
+            printMenu();
+            String choice = scanner.nextLine().trim();
+            try {
+                switch (choice) {
+                    case "1":
+                        addReading();
+                        break;
+                    case "2":
+                        printReadings(readingService.getAllReadings());
+                        break;
+                    case "3":
+                        findReadingById();
+                        break;
+                    case "4":
+                        listByEquipment();
+                        break;
+                    case "5":
+                        listByEquipmentAndMetric();
+                        break;
+                    case "6":
+                        removeReading();
+                        break;
+                    case "0":
+                        back = true;
+                        break;
+                    default:
+                        System.out.println("Invalid choice.");
+                }
+            } catch (SolarException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
+            }
+        }
+    }
+
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=== Readings ===");
+        System.out.println("1. Add a reading");
+        System.out.println("2. List all readings");
+        System.out.println("3. Find a reading by id");
+        System.out.println("4. List readings of an equipment");
+        System.out.println("5. List readings of an equipment for a metric");
+        System.out.println("6. Remove a reading");
+        System.out.println("0. Back");
+        System.out.print("Your choice: ");
+    }
+
+    private void addReading() {
+        String id = ask("Reading id");
+        String equipmentId = ask("Equipment id (EQ-...)");
+        Metric metric = askMetric();
+        String value = ask("Value (" + metric.getUnit() + ")");
+        String dateTime = ask("Date and time (yyyy-MM-ddTHH:mm:ss, empty = now)");
+        if (dateTime.isEmpty()) {
+            dateTime = LocalDateTime.now().withNano(0).toString();
+        }
+        String source = ask("Source (sensor, manual, ...)");
+        String operator = ask("Operator (optional)");
+
+        Reading reading = readingService.addReading(
+                id, equipmentId, metric, value, dateTime, source, operator);
+        System.out.println("Reading saved: " + reading);
+
+        ArrayList<Threshold> triggered = readingService.getTriggeredThresholds(reading);
+        for (Threshold threshold : triggered) {
+            System.out.println("WARNING: threshold exceeded -> " + threshold);
+        }
+    }
+
+    private void findReadingById() {
+        String id = ask("Reading id");
+        System.out.println(readingService.getReadingById(id));
+    }
+
+    private void listByEquipment() {
+        String equipmentId = ask("Equipment id (EQ-...)");
+        printReadings(readingService.getReadingsByEquipment(equipmentId));
+    }
+
+    private void listByEquipmentAndMetric() {
+        String equipmentId = ask("Equipment id (EQ-...)");
+        Metric metric = askMetric();
+        printReadings(readingService.getReadingsByEquipmentAndMetric(equipmentId, metric));
+    }
+
+    private void removeReading() {
+        String id = ask("Reading id");
+        readingService.removeReading(id);
+        System.out.println("Reading removed.");
+    }
+
+    private void printReadings(ArrayList<Reading> readings) {
+        if (readings.isEmpty()) {
+            System.out.println("No readings found.");
+            return;
+        }
+        for (Reading reading : readings) {
+            System.out.println(reading);
+        }
+    }
+
+    private Metric askMetric() {
+        Metric[] metrics = Metric.values();
+        System.out.println("Metrics:");
+        for (int i = 0; i < metrics.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + metrics[i]);
+        }
+        while (true) {
+            String input = ask("Metric number");
+            try {
+                int index = Integer.parseInt(input) - 1;
+                if (index >= 0 && index < metrics.length) {
+                    return metrics[index];
+                }
+            } catch (NumberFormatException exception) {
+                // on redemande ci-dessous
+            }
+            System.out.println("Invalid metric number, try again.");
+        }
+    }
+
+    private String ask(String label) {
+        System.out.print(label + ": ");
+        return scanner.nextLine().trim();
+    }
+}

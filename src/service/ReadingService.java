@@ -1,1 +1,92 @@
 package service;
+
+import java.util.ArrayList;
+import exception.DuplicateIdException;
+import exception.InvalidReadingException;
+import exception.UnknownEquipmentException;
+import model.Metric;
+import model.Reading;
+import model.Threshold;
+import repository.EquipmentRepository;
+import repository.ReadingRepository;
+import repository.ThresholdRepository;
+
+public class ReadingService {
+    private ReadingRepository readingRepository;
+    private ThresholdRepository thresholdRepository;
+    private EquipmentRepository equipmentRepository;
+
+    public ReadingService(ReadingRepository readingRepository,
+                          ThresholdRepository thresholdRepository,
+                          EquipmentRepository equipmentRepository) {
+        this.readingRepository = readingRepository;
+        this.thresholdRepository = thresholdRepository;
+        this.equipmentRepository = equipmentRepository;
+    }
+
+    
+    public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
+                              String dateTime, String source, String operator) {
+        requireEquipmentExists(equipmentId);
+
+        Reading reading;
+        try {
+            reading = Reading.of(id, equipmentId, metric, valueText, dateTime, source, operator);
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidReadingException(exception.getMessage());
+        }
+
+        if (readingRepository.getReadingById(reading.getId()) != null) {
+            throw new DuplicateIdException(reading.getId());
+        }
+
+        readingRepository.addReading(reading);
+        return reading;
+    }
+
+    public Reading getReadingById(String id) {
+        Reading reading = readingRepository.getReadingById(id);
+        if (reading == null) {
+            throw new InvalidReadingException("Unknown reading id: " + id);
+        }
+        return reading;
+    }
+
+    public ArrayList<Reading> getAllReadings() {
+        return readingRepository.getAllReadings();
+    }
+
+    public ArrayList<Reading> getReadingsByEquipment(String equipmentId) {
+        requireEquipmentExists(equipmentId);
+        return readingRepository.getReadingsByEquipmentId(equipmentId);
+    }
+
+    public ArrayList<Reading> getReadingsByEquipmentAndMetric(String equipmentId, Metric metric) {
+        requireEquipmentExists(equipmentId);
+        return readingRepository.getReadingsByEquipmentIdAndMetric(equipmentId, metric);
+    }
+
+    
+    public ArrayList<Threshold> getTriggeredThresholds(Reading reading) {
+        ArrayList<Threshold> triggered = new ArrayList<>();
+        for (Threshold threshold
+                : thresholdRepository.getActiveThresholdsByEquipmentId(reading.getEquipmentId())) {
+            if (threshold.getMetric() == reading.getMetric()
+                    && threshold.isExceeded(reading.getValue())) {
+                triggered.add(threshold);
+            }
+        }
+        return triggered;
+    }
+
+    public void removeReading(String id) {
+        getReadingById(id);
+        readingRepository.removeReadingById(id);
+    }
+
+    private void requireEquipmentExists(String equipmentId) {
+        if (equipmentId == null || equipmentRepository.getEquipmentById(equipmentId) == null) {
+            throw new UnknownEquipmentException(equipmentId);
+        }
+    }
+}
