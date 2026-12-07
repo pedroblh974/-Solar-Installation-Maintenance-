@@ -1,7 +1,7 @@
 package ui;
 
 import exception.SolarException;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Scanner;
 import model.Anomaly;
 import service.AnomalyService;
@@ -72,7 +72,7 @@ public class AnomalyMenu {
         System.out.println("Anomaly closed.");
     }
 
-    private void printList(List<Anomaly> anomalies) {
+    private void printList(ArrayList<Anomaly> anomalies) {
         if (anomalies.isEmpty()) {
             System.out.println("No anomalies found.");
             return;
