@@ -12,25 +12,14 @@ public class Anomaly implements Identifiable {
     private final String readingId;
     private final String thresholdId;
     private String description;
-    private String severity;
     private String detectionDate;
     private String closureDate;
     private String status;
 
-    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description, String severity,
+    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description,
             String detectionDate, String closureDate, String status) {
 
-        if (id == null || id.isEmpty() || equipmentId == null || equipmentId.isEmpty()) {
-            throw new IllegalArgumentException("Anomaly must have an id and an equipment id");
-        }
 
-        if (readingId == null || readingId.isEmpty()) {
-            throw new IllegalArgumentException("Anomaly must reference a reading");
-        }
-
-        if (thresholdId == null || thresholdId.isEmpty()) {
-            throw new IllegalArgumentException("Anomaly must reference a threshold");
-        }
 
         if (!status_active.equals(status) && !status_closed.equals(status)) {
             throw new IllegalArgumentException("Invalid anomaly status: " + status);
@@ -49,7 +38,6 @@ public class Anomaly implements Identifiable {
         this.readingId = readingId;
         this.thresholdId = thresholdId;
         this.description = description;
-        this.severity = severity;
         this.detectionDate = detectionDate;
         this.closureDate = closureDate;
         this.status = status;
@@ -74,10 +62,6 @@ public class Anomaly implements Identifiable {
 
     public String getDescription() {
         return description;
-    }
-
-    public String getSeverity() {
-        return severity;
     }
 
     public String getDetectionDate() {
@@ -137,7 +121,7 @@ public class Anomaly implements Identifiable {
 
     @Override
     public String toString() {
-        return "Anomaly " + id + "{\n  equipmentId = " + getEquipmentId() + "\n  severity = " + severity + "\n  status = " + status + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = " + description + "\n}";
+        return "Anomaly " + id + "{\n  equipmentId = " + getEquipmentId() + "\n  status = " + status + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = " + description + "\n}";
     }
 
 }

@@ -10,7 +10,6 @@ public class Threshold implements Identifiable {
     private final Metric metric;
     private double minValue;
     private double maxValue;
-    private String severity;
     private boolean active;
 
     public Threshold(String id, String equipmentId, Metric metric,
@@ -22,7 +21,7 @@ public class Threshold implements Identifiable {
         }
         this.metric = metric;
         setRange(minValue, maxValue);
-        this.severity = DomainValidation.requireText(severity, "Severity");
+    
         this.active = active;
     }
 
@@ -86,13 +85,6 @@ public class Threshold implements Identifiable {
         return maxValue;
     }
 
-    public String getSeverity() {
-        return severity;
-    }
-
-    public void setSeverity(String severity) {
-        this.severity = DomainValidation.requireText(severity, "Severity");
-    }
 
     public boolean isActive() {
         return active;
@@ -136,7 +128,6 @@ public class Threshold implements Identifiable {
     public String toString() {
         return "Threshold{id='" + id + "', equipmentId='" + equipmentId
                 + "', metric=" + metric.name() + ", min=" + minValue
-                + ", max=" + maxValue + " " + getUnit() + ", severity=" + severity
-                + ", active=" + active + "}";
+                + ", max=" + maxValue + " " + getUnit() + ", active=" + active + "}";
     }
 }

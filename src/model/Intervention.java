@@ -3,7 +3,7 @@ package model;
 public class Intervention implements Identifiable {
 
     private final String id;
-    private final Anomaly anomaly;
+    private final String anomalyId;
     private final String technician;
     private final String startDate;
     private String endDate;
@@ -12,9 +12,9 @@ public class Intervention implements Identifiable {
     private String partsReplaced = "/";
     private String cost;
 
-    public Intervention(String id, Anomaly anomaly, String technician, String startDate) {
+    public Intervention(String id, String anomalyId, String technician, String startDate) {
         this.id = id;
-        this.anomaly = anomaly;
+        this.anomalyId = anomalyId;
         this.technician = technician;
         this.startDate = startDate;
         this.endDate = "00/00/0000";
@@ -25,7 +25,7 @@ public class Intervention implements Identifiable {
 
     @Override
     public String getId() { return id; }
-    public String getAnomalyId() { return anomaly != null ? anomaly.getId() : null; }
+    public String getAnomalyId() { return anomalyId; }
     public String getTechnician() { return technician; }
     public String getStartDate() { return startDate; }
     public String getEndDate() { return endDate; }

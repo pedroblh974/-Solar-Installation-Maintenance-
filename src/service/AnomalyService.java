@@ -39,9 +39,7 @@ public class AnomalyService {
         }
 
         Equipment equipment = equipmentRepository.getEquipmentById(reading.getEquipmentId());
-        if (equipment == null) {
-            throw new UnknownEquipmentException(reading.getEquipmentId());
-        }
+        
 
         Threshold threshold = thresholdRepository.find(equipment.getId(), reading.getMetric());
         if (threshold == null || !threshold.isExceeded(reading.getValue())) {
