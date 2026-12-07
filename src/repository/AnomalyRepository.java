@@ -1,4 +1,4 @@
-package service;
+package repository;
 
 import exception.InvalidReadingException;
 import exception.UnknownEquipmentException;

@@ -23,9 +23,9 @@ public class AnomalyService {
     private final EquipmentRepository equipmentRepository;
 
     public AnomalyService(AnomalyRepository anomalyRepository,
-                          ThresholdRepository thresholdRepository,
-                          ReadingRepository readingRepository,
-                          EquipmentRepository equipmentRepository) {
+            ThresholdRepository thresholdRepository,
+            ReadingRepository readingRepository,
+            EquipmentRepository equipmentRepository) {
         this.anomalyRepository = anomalyRepository;
         this.thresholdRepository = thresholdRepository;
         this.readingRepository = readingRepository;
@@ -39,7 +39,9 @@ public class AnomalyService {
         }
 
         Equipment equipment = equipmentRepository.getEquipmentById(reading.getEquipmentId());
-        
+        if (equipment == null) {
+            throw new UnknownEquipmentException(reading.getEquipmentId());
+        }
 
         Threshold threshold = thresholdRepository.find(equipment.getId(), reading.getMetric());
         if (threshold == null || !threshold.isExceeded(reading.getValue())) {
@@ -58,8 +60,7 @@ public class AnomalyService {
                 equipment.getId(),
                 reading.getId(),
                 threshold.getId(),
-                description,
-                threshold.getSeverity(),
+                description.threshold.getSeverity(),
                 reading.getDateTime(),
                 null,
                 Anomaly.status_active

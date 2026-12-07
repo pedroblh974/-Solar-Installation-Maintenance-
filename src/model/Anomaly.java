@@ -16,31 +16,14 @@ public class Anomaly implements Identifiable {
     private String closureDate;
     private String status;
 
-    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description,
-            String detectionDate, String closureDate, String status) {
-
-
-
-        if (!status_active.equals(status) && !status_closed.equals(status)) {
-            throw new IllegalArgumentException("Invalid anomaly status: " + status);
-        }
-
-        if (status_active.equals(status) && closureDate != null) {
-            throw new IllegalArgumentException("Active anomaly cannot have a closure date");
-        }
-
-        if (status_closed.equals(status) && (closureDate == null || closureDate.isEmpty())) {
-            throw new IllegalArgumentException("Closed anomaly must have a closure date");
-        }
-
-        this.id = id;
-        this.equipmentId = equipmentId;
-        this.readingId = readingId;
-        this.thresholdId = thresholdId;
-        this.description = description;
-        this.detectionDate = detectionDate;
-        this.closureDate = closureDate;
-        this.status = status;
+    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description, String detectionDate) {
+        this.id = DomainValidation.requireText(id, "Id");
+        this.equipmentId = DomainValidation.requireText(equipmentId, "equipment Id");
+        this.readingId = DomainValidation.requireText(readingId, "reading Id");
+        this.thresholdId = DomainValidation.requireText(thresholdId, "threshold Id");
+        this.description = DomainValidation.requireText(description, "description");
+        this.detectionDate = DomainValidation.requireDate(detectionDate, "detection date");
+        this.status = status_active;
     }
 
     @Override
@@ -73,14 +56,18 @@ public class Anomaly implements Identifiable {
     }
 
     public void setClosureDate(String date) {
-        this.closureDate = date;
+        this.closureDate = DomainValidation.requireDate(date, "closure date");
     }
 
     public String getStatus() {
         return status;
+
     }
 
     public void setStatus(String status) {
+        if (!status_active.equals(status) && !status_closed.equals(status)) {
+            throw new IllegalArgumentException("Invalid anomaly status: " + status);
+        }
         this.status = status;
     }
 

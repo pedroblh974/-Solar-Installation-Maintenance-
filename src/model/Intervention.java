@@ -13,10 +13,10 @@ public class Intervention implements Identifiable {
     private String cost;
 
     public Intervention(String id, String anomalyId, String technician, String startDate) {
-        this.id = id;
-        this.anomalyId = anomalyId;
-        this.technician = technician;
-        this.startDate = startDate;
+        this.id = DomainValidation.requireText(id, "Id");
+        this.anomalyId = DomainValidation.requireText(anomalyId, "anomaly id");
+        this.technician = DomainValidation.requireText(technician, "technician name");
+        this.startDate = DomainValidation.requireDate(startDate, "start date");
         this.endDate = "00/00/0000";
         this.description = "";
         this.partsReplaced = "";
@@ -24,18 +24,44 @@ public class Intervention implements Identifiable {
     }
 
     @Override
-    public String getId() { return id; }
-    public String getAnomalyId() { return anomalyId; }
-    public String getTechnician() { return technician; }
-    public String getStartDate() { return startDate; }
-    public String getEndDate() { return endDate; }
-    public String getType() { return type; }
-    public String getDescription() { return description; }
-    public String getPartsReplaced() { return partsReplaced; }
-    public String getCost() { return cost; }
+    public String getId() {
+        return id;
+    }
+
+    public String getAnomalyId() {
+        return anomalyId;
+    }
+
+    public String getTechnician() {
+        return technician;
+    }
+
+    public String getStartDate() {
+        return startDate;
+    }
+
+    public String getEndDate() {
+        return endDate;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getPartsReplaced() {
+        return partsReplaced;
+    }
+
+    public String getCost() {
+        return cost;
+    }
 
     public void setReport(String type, String description, String partsReplaced,
-                          String cost, String endDate) {
+            String cost, String endDate) {
         this.type = type;
         this.description = description;
         this.partsReplaced = partsReplaced;
@@ -49,8 +75,12 @@ public class Intervention implements Identifiable {
 
     @Override
     public boolean equals(Object other) {
-        if (this == other) return true;
-        if (!(other instanceof Intervention)) return false;
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Intervention)) {
+            return false;
+        }
         Intervention o = (Intervention) other;
         return id != null && id.equals(o.id);
     }
