@@ -9,7 +9,7 @@ public abstract class Equipment implements Identifiable {
     protected String lastMaintenanceDate;
 
     public Equipment(String id, String name, String model,String installationId,boolean status,String lastMaintenanceDate) {
-        this.id = domainvalidationd. 
+        this.id = domainvalidationd .
             this.name = name;
         this.model = model;
         this.installationId = installationId;
