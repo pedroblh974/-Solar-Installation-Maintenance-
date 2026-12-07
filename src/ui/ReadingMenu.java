@@ -1,9 +1,9 @@
 package ui;
 
+import exception.SolarException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Scanner;
-import exception.SolarException;
 import model.Metric;
 import model.Reading;
 import model.Threshold;
@@ -137,7 +137,7 @@ public class ReadingMenu {
                     return metrics[index];
                 }
             } catch (NumberFormatException exception) {
-                // on redemande ci-dessous
+                
             }
             System.out.println("Invalid metric number, try again.");
         }

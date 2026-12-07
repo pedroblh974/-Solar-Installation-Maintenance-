@@ -13,7 +13,10 @@ public class InterventionRepository {
     }
 
     public void addIntervention(Intervention intervention) {
-        if (intervention != null && getInterventionById(intervention.getId()) != null) {
+        if (intervention == null) {
+            throw new IllegalArgumentException("intervention cannot be null");
+        }
+        if (getInterventionById(intervention.getId()) != null) {
             throw new DuplicateIdException(intervention.getId());
         }
         interventions.add(intervention);

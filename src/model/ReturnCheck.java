@@ -3,20 +3,20 @@ package model;
 public class ReturnCheck implements Identifiable {
 
     private final String id;
-    private final Intervention intervention;
+    private final String interventionId;
     private final String checkDate;
     private final String checker;
     private final boolean result;
-    private final Reading reading;
+    private final String readingId;
     private final String comment;
 
-    public ReturnCheck(String id, Intervention intervention, String checkDate, String checker, boolean result, Reading reading, String comment) {
+    public ReturnCheck(String id, String interventionId, String checkDate, String checker, boolean result, String readingId, String comment) {
         this.id = DomainValidation.requireText(id, "Id");
-        this.intervention = intervention;
+        this.interventionId = DomainValidation.requireText(interventionId, "Intervention Id");
         this.checkDate = DomainValidation.requireDate(checkDate, "check date");
         this.checker = DomainValidation.requireText(checker, "checker");
         this.result = result;
-        this.reading = reading;
+        this.readingId = DomainValidation.requireText(readingId, "reading Id");
         this.comment = DomainValidation.requireText(comment, "comment");
     }
 
@@ -26,7 +26,7 @@ public class ReturnCheck implements Identifiable {
     }
 
     public String getinteventionId() {
-        return intervention != null ? intervention.getId() : null;
+        return interventionId;
     }
 
     public String getcheckDate() {
@@ -42,7 +42,7 @@ public class ReturnCheck implements Identifiable {
     }
 
     public String getnewReadingId() {
-        return reading != null ? reading.getId() : null;
+        return readingId;
     }
 
     public String getcomment() {
@@ -51,8 +51,12 @@ public class ReturnCheck implements Identifiable {
 
     @Override
     public String toString() {
-        String r = result ? "Success" : "Fail";
-        String val = reading != null ? (reading.getValue() + " " + reading.getUnit()) : "N/A";
-        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + val + "]  comment: " + comment;
+        String r;
+        if (result) {
+            r = "success";
+        } else {
+            r = "fail";
+        }
+        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + " ]  comment: " + comment;
     }
 }

@@ -11,8 +11,8 @@ public class Anomaly implements Identifiable {
     private final String equipmentId;
     private final String readingId;
     private final String thresholdId;
-    private String description;
-    private String detectionDate;
+    private final String description;
+    private final String detectionDate;
     private String closureDate;
     private String status;
 

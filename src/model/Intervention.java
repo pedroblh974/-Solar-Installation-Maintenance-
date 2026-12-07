@@ -62,15 +62,18 @@ public class Intervention implements Identifiable {
 
     public void setReport(String type, String description, String partsReplaced,
             String cost, String endDate) {
-        this.type = type;
-        this.description = description;
-        this.partsReplaced = partsReplaced;
-        this.cost = cost;
-        this.endDate = endDate;
+        this.type = isValidType(DomainValidation.requireText(type, "type"));
+        this.description = DomainValidation.requireText(description, "description");
+        this.partsReplaced = DomainValidation.requireText(partsReplaced, "parts Replaced");
+        this.cost = DomainValidation.requireText(cost, "cost");
+        this.endDate = DomainValidation.requireDate(endDate, "end date");
     }
 
-    public static boolean isValidType(String type) {
-        return "repair".equals(type) || "replacement".equals(type);
+    public static String isValidType(String type) {
+        if ("repair".equals(type) || "replacement".equals(type)) {
+            return type;
+        }
+        return null;
     }
 
     @Override
