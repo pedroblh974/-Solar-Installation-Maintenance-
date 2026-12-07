@@ -1,5 +1,6 @@
 package model;
-public class ReturnCheck implements Identifiable{
+
+public class ReturnCheck implements Identifiable {
     private final String id;
     private final Intervention intervention;
     private final String checkDate;
@@ -17,25 +18,20 @@ public class ReturnCheck implements Identifiable{
         this.reading = reading;
         this.comment = comment;
     }
+
     @Override
-    public String getId() {return id;}
-    public String getinteventionId() {return intervention.getId();}
-    public String getcheckDate() {return checkDate;}
-    public String getchecker() {return checker;}
-    public boolean getresult() {return result;}
-    public String getnewReadingId() {return reading.getId();}
-    public String getcomment() {return comment;}
-    
+    public String getId() { return id; }
+    public String getinteventionId() { return intervention != null ? intervention.getId() : null; }
+    public String getcheckDate() { return checkDate; }
+    public String getchecker() { return checker; }
+    public boolean getresult() { return result; }
+    public String getnewReadingId() { return reading != null ? reading.getId() : null; }
+    public String getcomment() { return comment; }
 
     @Override
     public String toString() {
-        String r;
-        if(result){
-            r = "Success";
-        }else{
-            r = "Fail";
-        }
-        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + reading.getValue() + " "
-                + reading.getUnit() + "]  comment: " + comment;
+        String r = result ? "Success" : "Fail";
+        String val = reading != null ? (reading.getValue() + " " + reading.getUnit()) : "N/A";
+        return "Check " + id + " [ " + checkDate + ", by : " + checker + ", result : " + r + ", value = " + val + "]  comment: " + comment;
     }
 }

@@ -6,9 +6,9 @@ public class Intervention implements Identifiable {
     private final Anomaly anomaly;
     private final String technician;
     private final String startDate;
-    private String endDate;   
-    private String type;          
-    private String description = "/";         
+    private String endDate;
+    private String type;
+    private String description = "/";
     private String partsReplaced = "/";
     private String cost;
 
@@ -25,15 +25,15 @@ public class Intervention implements Identifiable {
 
     @Override
     public String getId() { return id; }
-    public String getAnomalyId() { return anomaly.getId(); }
+    public String getAnomalyId() { return anomaly != null ? anomaly.getId() : null; }
     public String getTechnician() { return technician; }
     public String getStartDate() { return startDate; }
     public String getEndDate() { return endDate; }
-    public String getType() { return type;  }
+    public String getType() { return type; }
     public String getDescription() { return description; }
     public String getPartsReplaced() { return partsReplaced; }
     public String getCost() { return cost; }
-    
+
     public void setReport(String type, String description, String partsReplaced,
                           String cost, String endDate) {
         this.type = type;
@@ -47,19 +47,17 @@ public class Intervention implements Identifiable {
         return "repair".equals(type) || "replacement".equals(type);
     }
 
-
     @Override
     public boolean equals(Object other) {
         if (this == other) return true;
         if (!(other instanceof Intervention)) return false;
         Intervention o = (Intervention) other;
-        return id.equals(o.id);
+        return id != null && id.equals(o.id);
     }
-
 
     @Override
     public int hashCode() {
-        return id.hashCode();
+        return id != null ? id.hashCode() : 0;
     }
 
     @Override

@@ -11,8 +11,7 @@ public final class DomainValidation {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " is required");
         }
-        return value.trim();
-    }
+        return value.trim();  }
 
     public static String requireDate(String value, String fieldName) {
         String date = requireText(value, fieldName);

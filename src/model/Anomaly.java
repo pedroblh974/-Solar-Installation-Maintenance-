@@ -1,32 +1,34 @@
 package model;
 
+import exception.AnomalyAlreadyClosedException;
+import exception.ClosureNotAllowedException;
+
 public class Anomaly implements Identifiable {
 
     public static final String status_active = "active";
     public static final String status_closed = "closed";
     private final String id;
-    private final Equipment equipment;
-    private final Reading reading;
-    private final Threshold threshold;
+    private final String equipmentId;
+    private final String readingId;
+    private final String thresholdId;
     private String description;
     private String severity;
     private String detectionDate;
     private String closureDate;
     private String status;
 
-    public Anomaly(String id, Equipment equipment, Reading reading,
-            Threshold threshold, String description, String severity,
+    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description, String severity,
             String detectionDate, String closureDate, String status) {
 
-        if (id.isEmpty() || (equipment.getId()).isEmpty()) {
+        if (id == null || id.isEmpty() || equipmentId == null || equipmentId.isEmpty()) {
             throw new IllegalArgumentException("Anomaly must have an id and an equipment id");
         }
 
-        if ((reading.getId()).isEmpty()) {
+        if (readingId == null || readingId.isEmpty()) {
             throw new IllegalArgumentException("Anomaly must reference a reading");
         }
 
-        if ((threshold.getId()).isEmpty()) {
+        if (thresholdId == null || thresholdId.isEmpty()) {
             throw new IllegalArgumentException("Anomaly must reference a threshold");
         }
 
@@ -38,14 +40,14 @@ public class Anomaly implements Identifiable {
             throw new IllegalArgumentException("Active anomaly cannot have a closure date");
         }
 
-        if (status_closed.equals(status) && closureDate.isEmpty()) {
+        if (status_closed.equals(status) && (closureDate == null || closureDate.isEmpty())) {
             throw new IllegalArgumentException("Closed anomaly must have a closure date");
         }
 
         this.id = id;
-        this.equipment = equipment;
-        this.reading = reading;
-        this.threshold = threshold;
+        this.equipmentId = equipmentId;
+        this.readingId = readingId;
+        this.thresholdId = thresholdId;
         this.description = description;
         this.severity = severity;
         this.detectionDate = detectionDate;
@@ -59,19 +61,15 @@ public class Anomaly implements Identifiable {
     }
 
     public String getEquipmentId() {
-        return equipment.getId();
+        return equipmentId;
     }
 
     public String getReadingId() {
-        return reading.getId();
-    }
-
-    public Reading getReading() {
-        return reading;
+        return readingId;
     }
 
     public String getThresholdId() {
-        return threshold.getId();
+        return thresholdId;
     }
 
     public String getDescription() {
@@ -106,16 +104,16 @@ public class Anomaly implements Identifiable {
         return status_active.equals(status);
     }
 
-    public boolean isSameProblem(Equipment equipment, Threshold threshold) {
-        return ((this.getEquipmentId()).equals(equipment.getId())) && ((this.getThresholdId()).equals(threshold.getId()));
+    public boolean isSameProblem(String equipmentId, String thresholdId) {
+        return ((this.getEquipmentId()).equals(equipmentId)) && ((this.getThresholdId()).equals(thresholdId));
     }
 
     public void close(String closureDate) {
         if (!isActive()) {
-            throw new IllegalStateException("Anomaly " + id + " is already closed");
+            throw new AnomalyAlreadyClosedException("Anomaly " + id + " is already closed");
         }
-        if (closureDate.isEmpty()) {
-            throw new IllegalArgumentException("Closure date is required");
+        if (closureDate == null || closureDate.isEmpty()) {
+            throw new ClosureNotAllowedException("Closure date is required");
         }
         this.closureDate = closureDate;
         this.status = status_closed;
