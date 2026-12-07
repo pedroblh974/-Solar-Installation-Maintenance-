@@ -42,7 +42,7 @@ public class AnomalyService {
 
         Threshold threshold = thresholdRepository.find(equipment.getId(), reading.getMetric());
         if (threshold == null || !threshold.isExceeded(reading.getValue())) {
-            return ""; // No rule for this metric, or the value is within limits
+            return ""; 
         }
 
         if (anomalyRepository.findActive(equipment.getId()) != null) {
