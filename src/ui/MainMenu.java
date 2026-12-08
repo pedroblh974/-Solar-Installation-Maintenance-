@@ -9,7 +9,7 @@ import service.ReadingService;
 
 public class MainMenu {
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
     private final InstallationService installationService;
     private final EquipmentService equipmentService;
     private final ReadingService readingService;
@@ -17,10 +17,12 @@ public class MainMenu {
     private final MaintenanceService maintenanceService;
 
     public MainMenu(InstallationService installationService,
-                    EquipmentService equipmentService,
-                    ReadingService readingService,
-                    AnomalyService anomalyService,
-                    MaintenanceService maintenanceService) {
+            EquipmentService equipmentService,
+            ReadingService readingService,
+            AnomalyService anomalyService,
+            MaintenanceService maintenanceService) {
+
+        scanner = new Scanner(System.in);
         this.installationService = installationService;
         this.equipmentService = equipmentService;
         this.readingService = readingService;
@@ -29,10 +31,16 @@ public class MainMenu {
     }
 
     public void start() {
-        InstallationMenu installationMenu = new InstallationMenu(scanner, installationService);
+
+        ReadingMenu readingMenu = new ReadingMenu(scanner, readingService);
         AnomalyMenu anomalyMenu = new AnomalyMenu(scanner, anomalyService);
 
+        MaintenanceMenu maintenanceMenu = new MaintenanceMenu(
+                scanner, maintenanceService, anomalyService
+        );
+
         while (true) {
+
             System.out.println("\n=== SOLAR MAINTENANCE SYSTEM ===");
             System.out.println("1. Installations");
             System.out.println("2. Equipment");
@@ -44,22 +52,29 @@ public class MainMenu {
             System.out.print("Choice: ");
 
             String choice = scanner.nextLine().trim();
+
             switch (choice) {
+
                 case "1":
-                    installationMenu.show();
+                    InstallationMenu.display(scanner, installationService);
                     break;
+
                 case "2":
-                    System.out.println("EquipmentMenu not wired yet.");
+                    EquipmentMenu.display(scanner, equipmentService);
                     break;
+
                 case "3":
-                    System.out.println("ReadingMenu not wired yet.");
+                    readingMenu.run();
                     break;
+
                 case "4":
                     anomalyMenu.show();
                     break;
+
                 case "5":
-                    System.out.println("MaintenanceMenu not wired yet.");
+                    maintenanceMenu.show();
                     break;
+
                 case "6":
                     new DemoScenario(
                             installationService,
@@ -69,11 +84,13 @@ public class MainMenu {
                             maintenanceService
                     ).run();
                     break;
+
                 case "0":
                     System.out.println("Goodbye.");
                     return;
+
                 default:
-                    System.out.println("Invalid choice.");
+                    System.out.println("Invalid choice. Try again.");
             }
         }
     }

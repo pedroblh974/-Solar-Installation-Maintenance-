@@ -55,7 +55,7 @@ public class AnomalyService {
         String description = reading.getMetric() + " = " + reading.getValue() + " "
                 + reading.getUnit() + " (" + threshold.toString() + ")";
 
-        Anomaly anomaly = new Anomaly(anomalyRepository.nextId(), equipment.getId(), reading.getId(), threshold.getId(), description, reading.getDateTime());
+        Anomaly anomaly = new Anomaly(anomalyRepository.nextId(), equipment.getId(), reading.getId(), threshold.getId(), description, reading.getDateTime().substring(0, 10));
 
         anomalyRepository.addAnomaly(anomaly);
         equipment.setStatus(false);
