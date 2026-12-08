@@ -1,9 +1,8 @@
 package ui;
 
 import exception.SolarException;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Scanner;
-import model.Anomaly;
 import model.Intervention;
 import service.AnomalyService;
 import service.MaintenanceService;
@@ -15,8 +14,8 @@ public class MaintenanceMenu {
     private final AnomalyService anomalyService;
 
     public MaintenanceMenu(Scanner scanner,
-                           MaintenanceService maintenanceService,
-                           AnomalyService anomalyService) {
+            MaintenanceService maintenanceService,
+            AnomalyService anomalyService) {
         this.scanner = scanner;
         this.maintenanceService = maintenanceService;
         this.anomalyService = anomalyService;
@@ -63,20 +62,19 @@ public class MaintenanceMenu {
         String id = scanner.nextLine().trim();
         System.out.print("Anomaly ID: ");
         String anomalyId = scanner.nextLine().trim();
-        Anomaly anomaly = anomalyService.getAnomalyById(anomalyId);
 
         System.out.print("Technician: ");
         String technician = scanner.nextLine().trim();
         System.out.print("Start date (yyyy-MM-dd): ");
         String startDate = scanner.nextLine().trim();
 
-        Intervention intervention = new Intervention(id, anomaly, technician, startDate);
+        Intervention intervention = new Intervention(id, anomalyId, technician, startDate);
         maintenanceService.addIntervention(intervention);
         System.out.println("Intervention added.");
     }
 
     private void listInterventions() {
-        List<Intervention> list = maintenanceService.getAllInterventions();
+        ArrayList<Intervention> list = maintenanceService.getAllInterventions();
         if (list.isEmpty()) {
             System.out.println("No interventions found.");
             return;
@@ -93,7 +91,7 @@ public class MaintenanceMenu {
 
         System.out.print("Type (repair/replacement): ");
         String type = scanner.nextLine().trim();
-        if (!Intervention.isValidType(type)) {
+        if (!(Intervention.isValidType(type))) {
             throw new IllegalArgumentException("Invalid intervention type: " + type);
         }
 
