@@ -1,5 +1,8 @@
 package repository;
 
+import model.Equipment;
+import exception.DuplicateIdException;
+import exception.UnknownEquipmentException;
 import java.util.ArrayList;
 import model.Equipment;
 
@@ -8,24 +11,31 @@ public class EquipmentRepository {
     public EquipmentRepository() {
         this.equipmentList = new ArrayList<>();
     }
-    public void addEquipment(Equipment equipment) {
-        this.equipmentList.add(equipment);
-    }
-    public Equipment getEquipmentById(String id) {
-        for (Equipment equipment : equipmentList) {
-            if (equipment.getId().equals(id)) {
-                return equipment;
+   public void addEquipment(Equipment equipment) {
+        for (Equipment e : equipmentList) {
+            if (e.getId().equals(equipment.getId())) {
+                throw new DuplicateIdException(equipment.getId());
             }
         }
-        return null; 
+        equipmentList.add(equipment);
     }
+
+    public Equipment getEquipmentById(String id) {
+    for (Equipment equipment : equipmentList) {
+        if (equipment.getId().equals(id)) {
+            return equipment;
+        }
+    }
+
+    throw new UnknownEquipmentException(id);
+}
+
     public ArrayList<Equipment> getAllEquipment() {
         return equipmentList;
     }
     public void removeEquipmentById(String id) {
         Equipment equipment = getEquipmentById(id);
-        if (equipment != null) {
             equipmentList.remove(equipment);
         }
+
     }
-}
