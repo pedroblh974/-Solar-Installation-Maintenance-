@@ -68,3 +68,4 @@ public class Installation implements Identifiable {
     public boolean isStatus() {
         return status;
     }
+  
