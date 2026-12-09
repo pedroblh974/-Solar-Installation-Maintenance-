@@ -1,172 +1,249 @@
 package ui;
 
+import exception.SolarException;
+import java.util.ArrayList;
 import java.util.Scanner;
+
 import model.Battery;
+import model.DomainValidation;
 import model.Equipment;
 import model.Inverter;
 import model.Panel;
 import service.EquipmentService;
 
 public class EquipmentMenu {
-     public static void display(Scanner sc, EquipmentService service) {
-        int choice = -1;
-        while (choice !=0) {
-         System.out.println("Equipment Menu:");
-         System.out.println("1. Add Equipment");
-         System.out.println("2. Search Equipment ");
-         System.out.println("3. Display all Equipment");
-         System.out.println("4. Remove Equipment ");
-         System.out.println("0. Back to Main Menu");
-         System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
-             sc.nextLine();
 
-            if (choice == 1) {
-                System.out.println("Enter Equipment ID: ");
-                String id = sc.nextLine();
-                System.out.println("Enter Equipment Name: ");
-                String name = sc.nextLine();
-                System.out.println("Enter Installation ID: ");
-                String installationId = sc.nextLine();
-                System.out.println("Enter Equipment Status (true/false): ");
-                boolean status = sc.nextBoolean();
-                sc.nextLine();
-                System.out.println("Enter Last Maintenance Date: ");
-                String lastMaintenanceDate = sc.nextLine();
+    private final Scanner scanner;
+    private final EquipmentService equipmentService;
 
-                Equipment equipment = null;
-                System.out.println("Choose the type of equipment to add:");
-                System.out.println("1.Battery");
-                System.out.println("2.Panel");
-                System.out.println("3.Inverter");
+    public EquipmentMenu(Scanner scanner, EquipmentService equipmentService) {
+        this.scanner = scanner;
+        this.equipmentService = equipmentService;
+    }
 
-                int typeChoice = sc.nextInt();
-                sc.nextLine();
-
-                if (typeChoice ==1){
-
-                System.out.println("Enter Capacity:");
-                double capacity = sc.nextDouble();
-
-                 System.out.println("Enter Normal Voltage:");
-                double normalVoltage = sc.nextDouble();
-
-                 System.out.println("Enter Max Charge Current:");
-                double maxChargeCurrent = sc.nextDouble();
-
-                System.out.println("Enter Max Discharge Current:");
-                double maxDischargeCurrent = sc.nextDouble();
-
-                  System.out.println("Enter Depth Of Discharge:");
-                 double depthOfDischarge = sc.nextDouble();
-
-                System.out.println("Enter Cycle Count:");
-                int cycleCount = sc.nextInt();
-
-                 System.out.println("Enter Max Cycle Count:");
-                 int maxCycleCount = sc.nextInt();
-
-                System.out.println("Enter State Of Health:");
-                double stateOfHealth = sc.nextDouble();
-                System.out.println("Enter Temperature:");
-                double temperature = sc.nextDouble();
-                equipment = new Battery(id, name, installationId, status, lastMaintenanceDate, capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
-                } 
-                else if (typeChoice ==2){
-                System.out.println("Enter Rated Power (W):");
-                double ratedPowerW = sc.nextDouble();
-
-                sc.nextLine();
-                System.out.println("Enter Panel Type:");
-                String panelType = sc.nextLine();
-
-                System.out.println("Enter Voltage Vmp:");
-                double voltageVmp = sc.nextDouble();
-
-                System.out.println("Enter Current Imp:");
-                double currentImp = sc.nextDouble();
-
-                System.out.println("Enter Open Circuit Voltage:");
-                double openCircuitVoltage = sc.nextDouble();
-
-                System.out.println("Enter Short Circuit Current:");
-                double shortCircuitCurrent = sc.nextDouble();
-
-                System.out.println("Enter Efficiency:");
-                double efficiency = sc.nextDouble();
-
-                System.out.println("Enter Tilt:");
-                double tilt = sc.nextDouble();
-                equipment = new Panel(id, name, installationId, status, lastMaintenanceDate, ratedPowerW, panelType, voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
+    public void run() {
+        boolean back = false;
+        while (!back) {
+            printMenu();
+            String choice = scanner.nextLine().trim();
+            try {
+                switch (choice) {
+                    case "1":
+                        addEquipment();
+                        break;
+                    case "2":
+                        findEquipmentById();
+                        break;
+                    case "3":
+                        printEquipments(equipmentService.getAllEquipment());
+                        break;
+                    case "4":
+                        removeEquipment();
+                        break;
+                    case "0":
+                        back = true;
+                        break;
+                    default:
+                        System.out.println("Invalid choice.");
                 }
-                 else if (typeChoice ==3){
-                System.out.println("Enter Inverter Type:");
-                String inverterType = sc.nextLine();
-
-                System.out.println("Enter Rated Power (KW):");
-                double ratedPowerKw = sc.nextDouble();
-
-                System.out.println("Enter Max Input Voltage:");
-                double maxInputVoltage = sc.nextDouble();
-
-                System.out.println("Enter Max Input Current:");
-                double maxInputCurrent = sc.nextDouble();
-
-                System.out.println("Enter Output Voltage:");
-                double outputVoltage = sc.nextDouble();
-
-                System.out.println("Enter Efficiency:");
-                double efficiency = sc.nextDouble();
-
-                System.out.println("Enter Frequency (Hz):");
-                double frequencyHz = sc.nextDouble();
-
-                System.out.println("Enter Number of Phases:");
-
-                equipment = new Inverter(id, name, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz);
-                } 
-                
-                if (equipment != null) {
-                    service.addEquipment(equipment);
-                }else {
-                    System.out.println("Invalid equipment type.");
-                }
-
-            } else if (choice == 2) {
-                System.out.println("Enter Equipment ID to search: ");
-                String id = sc.nextLine ();
-                Equipment equipment = service.getEquipmentById(id);
-                if (equipment != null) {
-                    System.out.println("Equipment Found: " + equipment.getName() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
-                } else {
-                    System.out.println("Equipment not found.");
-                }
-
-            } else if (choice == 3) {
-                System.out.println("All Equipment:");
-                if (service.getAllEquipment().isEmpty()) {
-                    System.out.println("No equipment found.");
-                } else {
-                    for (Equipment equipment : service.getAllEquipment()) {
-                        System.out.println(equipment.getId() + ": " + equipment.getName() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
-                    }
-                }
-               
-            } else if (choice == 4) {
-                System.out.println("Enter Equipment ID to remove: ");
-                String id = sc.nextLine();
-                Equipment equipment = service.getEquipmentById(id);
-                if (equipment != null){
-                service.removeEquipmentById(id);
-                System.out.println("Equipment removed."); }
-                else {
-                    System.out.println("Equipment not found.");
-                }
-
-            } else if (choice != 0) {
-                System.out.println("Invalid choice.Try again.");
+            } catch (SolarException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
             }
         }
-     }
+    }
 
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=== Equipment ===");
+        System.out.println("1. Add an equipment");
+        System.out.println("2. Find an equipment by id");
+        System.out.println("3. List all equipment");
+        System.out.println("4. Remove an equipment");
+        System.out.println("0. Back");
+        System.out.print("Your choice: ");
+    }
+
+    //  Actions
+
+    private void addEquipment() {
+        String id = askEquipmentId();
+        String name = ask("Equipment name");
+        String installationId = ask("Installation id");
+        boolean status = askBoolean("Equipment status (true/false)");
+        String lastMaintenanceDate = ask("Last maintenance date");
+
+        Equipment equipment = askEquipmentType(
+                id, name, installationId, status, lastMaintenanceDate);
+
+        equipmentService.addEquipment(equipment);
+        System.out.println("Equipment saved: " + equipment.getId());
+    }
+
+    private Equipment askEquipmentType(String id, String name, String installationId,
+                                       boolean status, String lastMaintenanceDate) {
+        while (true) {
+            System.out.println("Equipment types:");
+            System.out.println("  1. Battery");
+            System.out.println("  2. Panel");
+            System.out.println("  3. Inverter");
+            String type = ask("Type number");
+
+            switch (type) {
+                case "1":
+                    return askBattery(id, name, installationId, status, lastMaintenanceDate);
+                case "2":
+                    return askPanel(id, name, installationId, status, lastMaintenanceDate);
+                case "3":
+                    return askInverter(id, name, installationId, status, lastMaintenanceDate);
+                default:
+                    System.out.println("Invalid type, try again.");
+            }
+        }
+    }
+
+    private Battery askBattery(String id, String name, String installationId,
+                               boolean status, String lastMaintenanceDate) {
+        double capacity = askDouble("Capacity");
+        double normalVoltage = askDouble("Normal voltage");
+        double maxChargeCurrent = askDouble("Max charge current");
+        double maxDischargeCurrent = askDouble("Max discharge current");
+        double depthOfDischarge = askDouble("Depth of discharge");
+        int cycleCount = askInt("Cycle count");
+        int maxCycleCount = askInt("Max cycle count");
+        double stateOfHealth = askDouble("State of health");
+        double temperature = askDouble("Temperature");
+
+        return new Battery(id, name, installationId, status, lastMaintenanceDate,
+                capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent,
+                depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
+    }
+
+    private Panel askPanel(String id, String name, String installationId,
+                           boolean status, String lastMaintenanceDate) {
+        double ratedPowerW = askDouble("Rated power (W)");
+        String panelType = ask("Panel type");
+        double voltageVmp = askDouble("Voltage Vmp");
+        double currentImp = askDouble("Current Imp");
+        double openCircuitVoltage = askDouble("Open circuit voltage");
+        double shortCircuitCurrent = askDouble("Short circuit current");
+        double efficiency = askDouble("Efficiency");
+        double tilt = askDouble("Tilt");
+
+        return new Panel(id, name, installationId, status, lastMaintenanceDate,
+                ratedPowerW, panelType, voltageVmp, currentImp,
+                openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
+    }
+
+    private Inverter askInverter(String id, String name, String installationId,
+                                 boolean status, String lastMaintenanceDate) {
+        String inverterType = ask("Inverter type");
+        double ratedPowerKw = askDouble("Rated power (kW)");
+        double maxInputVoltage = askDouble("Max input voltage");
+        double maxInputCurrent = askDouble("Max input current");
+        double outputVoltage = askDouble("Output voltage");
+        double efficiency = askDouble("Efficiency");
+        double frequencyHz = askDouble("Frequency (Hz)");
+
+        return new Inverter(id, name, installationId, status, lastMaintenanceDate,
+                inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent,
+                outputVoltage, efficiency, frequencyHz);
+    }
+
+    private void findEquipmentById() {
+        String id = ask("Equipment id (EQ-...)");
+        Equipment equipment = equipmentService.getEquipmentById(id);
+        if (equipment == null) {
+            System.out.println("Equipment not found.");
+            return;
+        }
+        System.out.println("Equipment found: " + describe(equipment));
+    }
+
+    private void removeEquipment() {
+        String id = ask("Equipment id (EQ-...)");
+        if (equipmentService.getEquipmentById(id) == null) {
+            System.out.println("Equipment not found.");
+            return;
+        }
+        equipmentService.removeEquipmentById(id);
+        System.out.println("Equipment removed.");
+    }
+
+    private void printEquipments(ArrayList<Equipment> equipments) {
+        if (equipments.isEmpty()) {
+            System.out.println("No equipment found.");
+            return;
+        }
+        for (Equipment equipment : equipments) {
+            System.out.println(describe(equipment));
+        }
+    }
+
+    private String describe(Equipment equipment) {
+        return equipment.getId() + ": " + equipment.getName()
+                + ", Status: " + equipment.isStatus()
+                + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate();
+    }
+
+    // ---------- Input helpers ----------
+
+    private String ask(String label) {
+        System.out.print(label + ": ");
+        return scanner.nextLine().trim();
+    }
+
+    private int askInt(String label) {
+        while (true) {
+            try {
+                return Integer.parseInt(ask(label));
+            } catch (NumberFormatException exception) {
+                System.out.println("Invalid number, try again.");
+            }
+        }
+    }
+
+    private double askDouble(String label) {
+        while (true) {
+            try {
+                return Double.parseDouble(ask(label));
+            } catch (NumberFormatException exception) {
+                System.out.println("Invalid number, try again.");
+            }
+        }
+    }
+
+    private boolean askBoolean(String label) {
+        while (true) {
+            String input = ask(label);
+            if (input.equalsIgnoreCase("true")) {
+                return true;
+            }
+            if (input.equalsIgnoreCase("false")) {
+                return false;
+            }
+            System.out.println("Please type true or false.");
+        }
+    }
+
+    private String askEquipmentId() {
+        while (true) {
+            String id = ask("Equipment id (EQ-...)");
+            if (!DomainValidation.isValidEquipmentId(id)) {
+                System.out.println("Invalid equipment id (expected format EQ-xxx), try again.");
+                continue;
+            }
+            if (equipmentExists(id)) {
+                System.out.println("Equipment id already exists, try again.");
+                continue;
+            }
+            return id;
+        }
+    }
+    private boolean equipmentExists(String id) {
+    try {
+        return equipmentService.getEquipmentById(id) != null;
+    } catch (SolarException exception) {
+        return false;
+    }
+}
 }

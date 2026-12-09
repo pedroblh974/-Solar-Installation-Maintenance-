@@ -60,7 +60,7 @@ public class MainMenu {
                     break;
 
                 case "2":
-                    EquipmentMenu.display(scanner, equipmentService);
+                    new EquipmentMenu(scanner, equipmentService).run();
                     break;
 
                 case "3":
