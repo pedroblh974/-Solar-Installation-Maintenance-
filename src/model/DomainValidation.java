@@ -85,14 +85,7 @@ public final class DomainValidation {
         return id;
     }   
 
-<<<<<<< HEAD
-     public static int requireValidPhases(int phases) {
-    if (phases != 1 && phases != 3) {
-        throw new IllegalArgumentException(
-                "Phases must be 1 or 3");
-    }
-    return phases;
-}
+
 public static String requireReadingId(String id) {
     String value = DomainValidation.requireText(id, "Id");
     if (!DomainValidation.isValidReadingId(value)) {
@@ -101,6 +94,5 @@ public static String requireReadingId(String id) {
     }
     return value;
 }
-=======
->>>>>>> 96c1474f77055c259824079b82ef79fdff4cda45
+
 }

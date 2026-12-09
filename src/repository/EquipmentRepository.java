@@ -130,7 +130,6 @@ public class EquipmentRepository {
             fields.add(Double.toString(inverter.getOutputVoltage()));
             fields.add(Double.toString(inverter.getEfficiency()));
             fields.add(Double.toString(inverter.getFrequencyHz()));
-            fields.add(Integer.toString(inverter.getPhases()));
 
         } else if (equipment instanceof Panel panel) {
             fields.add("PANEL");
@@ -230,6 +229,6 @@ public class EquipmentRepository {
             }
 
             default -> throw new IllegalArgumentException("Unknown equipment type: " + fields.get(6));
-        }
+        };
     }
 }
