@@ -32,9 +32,8 @@ public class Main {
                 equipmentService,
                 readingService,
                 anomalyService,
-                maintenanceService,
+                maintenanceService ,
                 thresholdRepo);
-
         mainMenu.start();
     }
 }
