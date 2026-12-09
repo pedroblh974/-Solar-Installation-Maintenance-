@@ -166,56 +166,91 @@ public class EquipmentRepository {
     private static Equipment readEquipment(ArrayList<String> fields) {
         String location = FILE_NAME;
 
+        boolean hasNameField = fields.size() > 5 && isEquipmentType(fields.get(5));
+        boolean legacyFormat = !hasNameField && fields.size() > 4 && isEquipmentType(fields.get(4));
+
         String id = fields.get(0);
-        String name = fields.get(1);
-        String installationId = fields.get(2);
-        boolean status = FileStorage.parseBoolean(fields.get(3), "equipment status", location);
-        String lastMaintenanceDate = fields.get(4);
+        String name;
+        String installationId;
+        boolean status;
+        String lastMaintenanceDate;
+        String type;
+        int offset;
 
-        return switch (fields.get(5)) {
+        if (hasNameField) {
+            name = fields.get(1);
+            installationId = fields.get(2);
+            status = FileStorage.parseBoolean(fields.get(3), "equipment status", location);
+            lastMaintenanceDate = fields.get(4);
+            type = fields.get(5);
+            offset = 6;
+        } else if (legacyFormat) {
+            name = id;
+            installationId = fields.get(1);
+            status = FileStorage.parseBoolean(fields.get(2), "equipment status", location);
+            lastMaintenanceDate = fields.get(3);
+            type = fields.get(4);
+            offset = 5;
+        } else {
+            throw new IllegalStateException("Invalid equipment record format in " + FILE_NAME);
+        }
 
+        return switch (type) {
             case "INVERTER" -> {
-                FileStorage.requireFieldCount(fields, 14, location);
+                if (fields.size() == offset + 7) {
+                    yield new Inverter(id, name, installationId, status, lastMaintenanceDate,
+                            fields.get(offset),
+                            FileStorage.parseDouble(fields.get(offset + 1), "rated power", location),
+                            FileStorage.parseDouble(fields.get(offset + 2), "maximum input voltage", location),
+                            FileStorage.parseDouble(fields.get(offset + 3), "maximum input current", location),
+                            FileStorage.parseDouble(fields.get(offset + 4), "output voltage", location),
+                            FileStorage.parseDouble(fields.get(offset + 5), "efficiency", location),
+                            FileStorage.parseDouble(fields.get(offset + 6), "frequency", location));
+                }
+                FileStorage.requireFieldCount(fields, offset + 8, location);
                 yield new Inverter(id, name, installationId, status, lastMaintenanceDate,
-                        fields.get(6),
-                        FileStorage.parseDouble(fields.get(7), "rated power", location),
-                        FileStorage.parseDouble(fields.get(8), "maximum input voltage", location),
-                        FileStorage.parseDouble(fields.get(9), "maximum input current", location),
-                        FileStorage.parseDouble(fields.get(10), "output voltage", location),
-                        FileStorage.parseDouble(fields.get(11), "efficiency", location),
-                        FileStorage.parseDouble(fields.get(12), "frequency", location),
-                        FileStorage.parseInt(fields.get(13), "phases", location));
+                        fields.get(offset),
+                        FileStorage.parseDouble(fields.get(offset + 1), "rated power", location),
+                        FileStorage.parseDouble(fields.get(offset + 2), "maximum input voltage", location),
+                        FileStorage.parseDouble(fields.get(offset + 3), "maximum input current", location),
+                        FileStorage.parseDouble(fields.get(offset + 4), "output voltage", location),
+                        FileStorage.parseDouble(fields.get(offset + 5), "efficiency", location),
+                        FileStorage.parseDouble(fields.get(offset + 6), "frequency", location),
+                        FileStorage.parseInt(fields.get(offset + 7), "phases", location));
             }
 
             case "PANEL" -> {
-                FileStorage.requireFieldCount(fields, 14, location);
+                FileStorage.requireFieldCount(fields, offset + 8, location);
                 yield new Panel(id, name, installationId, status, lastMaintenanceDate,
-                        FileStorage.parseDouble(fields.get(6), "rated power", location),
-                        fields.get(7),
-                        FileStorage.parseDouble(fields.get(8), "voltage at maximum power", location),
-                        FileStorage.parseDouble(fields.get(9), "current at maximum power", location),
-                        FileStorage.parseDouble(fields.get(10), "open circuit voltage", location),
-                        FileStorage.parseDouble(fields.get(11), "short circuit current", location),
-                        FileStorage.parseDouble(fields.get(12), "efficiency", location),
-                        FileStorage.parseDouble(fields.get(13), "tilt", location));
+                        FileStorage.parseDouble(fields.get(offset), "rated power", location),
+                        fields.get(offset + 1),
+                        FileStorage.parseDouble(fields.get(offset + 2), "voltage at maximum power", location),
+                        FileStorage.parseDouble(fields.get(offset + 3), "current at maximum power", location),
+                        FileStorage.parseDouble(fields.get(offset + 4), "open circuit voltage", location),
+                        FileStorage.parseDouble(fields.get(offset + 5), "short circuit current", location),
+                        FileStorage.parseDouble(fields.get(offset + 6), "efficiency", location),
+                        FileStorage.parseDouble(fields.get(offset + 7), "tilt", location));
             }
 
             case "BATTERY" -> {
-                FileStorage.requireFieldCount(fields, 15, location);
+                FileStorage.requireFieldCount(fields, offset + 9, location);
                 yield new Battery(id, name, installationId, status, lastMaintenanceDate,
-                        FileStorage.parseDouble(fields.get(6), "capacity", location),
-                        FileStorage.parseDouble(fields.get(7), "normal voltage", location),
-                        FileStorage.parseDouble(fields.get(8), "maximum charge current", location),
-                        FileStorage.parseDouble(fields.get(9), "maximum discharge current", location),
-                        FileStorage.parseDouble(fields.get(10), "depth of discharge", location),
-                        FileStorage.parseInt(fields.get(11), "cycle count", location),
-                        FileStorage.parseInt(fields.get(12), "maximum cycle count", location),
-                        FileStorage.parseDouble(fields.get(13), "state of health", location),
-                        FileStorage.parseDouble(fields.get(14), "temperature", location));
+                        FileStorage.parseDouble(fields.get(offset), "capacity", location),
+                        FileStorage.parseDouble(fields.get(offset + 1), "normal voltage", location),
+                        FileStorage.parseDouble(fields.get(offset + 2), "maximum charge current", location),
+                        FileStorage.parseDouble(fields.get(offset + 3), "maximum discharge current", location),
+                        FileStorage.parseDouble(fields.get(offset + 4), "depth of discharge", location),
+                        FileStorage.parseInt(fields.get(offset + 5), "cycle count", location),
+                        FileStorage.parseInt(fields.get(offset + 6), "maximum cycle count", location),
+                        FileStorage.parseDouble(fields.get(offset + 7), "state of health", location),
+                        FileStorage.parseDouble(fields.get(offset + 8), "temperature", location));
             }
 
-            default -> throw new IllegalArgumentException(
-                    "Unknown equipment type: " + fields.get(5));
+            default -> throw new IllegalArgumentException("Unknown equipment type: " + type);
         };
+    }
+
+    private static boolean isEquipmentType(String value) {
+        return "INVERTER".equals(value) || "PANEL".equals(value) || "BATTERY".equals(value);
     }
 }

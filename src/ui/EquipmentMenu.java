@@ -8,17 +8,23 @@ import model.Battery;
 import model.DomainValidation;
 import model.Equipment;
 import model.Inverter;
+import model.Metric;
 import model.Panel;
+import model.Threshold;
+import repository.ThresholdRepository;
 import service.EquipmentService;
 
 public class EquipmentMenu {
 
     private final Scanner scanner;
     private final EquipmentService equipmentService;
+    private final ThresholdRepository thresholdRepository;
 
-    public EquipmentMenu(Scanner scanner, EquipmentService equipmentService) {
+    public EquipmentMenu(Scanner scanner, EquipmentService equipmentService,
+            ThresholdRepository thresholdRepository) {
         this.scanner = scanner;
         this.equipmentService = equipmentService;
+        this.thresholdRepository = thresholdRepository;
     }
 
     public void run() {
@@ -75,7 +81,101 @@ public class EquipmentMenu {
                 id, installationId, status, lastMaintenanceDate);
 
         equipmentService.addEquipment(equipment);
-        System.out.println("Equipment saved: " + equipment.getId());
+        System.out.println("Equipment added successfully!");
+
+        if (askYesNo("Do you want to add a Threshold for this Equipment? (yes/no)")) {
+            configureThresholdsForEquipment(id);
+        }
+    }
+
+    private void configureThresholdsForEquipment(String equipmentId) {
+        boolean addMore = true;
+        while (addMore) {
+            try {
+                addThresholdForEquipment(equipmentId);
+            } catch (SolarException | IllegalArgumentException | IllegalStateException exception) {
+                System.out.println("Threshold error: " + exception.getMessage());
+            }
+            addMore = askYesNo("Do you want to add another Threshold for this Equipment? (yes/no)");
+        }
+    }
+
+    private void addThresholdForEquipment(String equipmentId) {
+        if (equipmentService.getEquipmentById(equipmentId) == null) {
+            throw new IllegalArgumentException("Equipment not found: " + equipmentId);
+        }
+
+        String thresholdId = askThresholdId();
+        Metric metric = askMetric();
+        double minValue = askDouble("Minimum value");
+        double maxValue = askDouble("Maximum value");
+        boolean active = askBoolean("Active status (true/false)");
+
+        if (active && hasActiveThresholdForMetric(equipmentId, metric)) {
+            throw new IllegalArgumentException(
+                    "An active threshold already exists for equipment " + equipmentId
+                            + " and metric " + metric.name());
+        }
+
+        Threshold threshold = new Threshold(thresholdId, equipmentId, metric, minValue, maxValue, active);
+        thresholdRepository.addThreshold(threshold);
+        System.out.println("Threshold saved: " + threshold.getId());
+    }
+
+    private boolean hasActiveThresholdForMetric(String equipmentId, Metric metric) {
+        for (Threshold existing : thresholdRepository.getActiveThresholdsByEquipmentId(equipmentId)) {
+            if (existing.getMetric() == metric) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String askThresholdId() {
+        while (true) {
+            String id = ask("Threshold ID");
+            if (id.isEmpty()) {
+                System.out.println("Threshold ID is required, try again.");
+                continue;
+            }
+            if (thresholdRepository.getThresholdById(id) != null) {
+                System.out.println("Threshold ID already exists, try again.");
+                continue;
+            }
+            return id;
+        }
+    }
+
+    private Metric askMetric() {
+        Metric[] metrics = Metric.values();
+        System.out.println("Metrics:");
+        for (int i = 0; i < metrics.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + metrics[i]);
+        }
+        while (true) {
+            String input = ask("Metric number");
+            try {
+                int index = Integer.parseInt(input) - 1;
+                if (index >= 0 && index < metrics.length) {
+                    return metrics[index];
+                }
+            } catch (NumberFormatException exception) {
+            }
+            System.out.println("Invalid metric number, try again.");
+        }
+    }
+
+    private boolean askYesNo(String label) {
+        while (true) {
+            String input = ask(label).toLowerCase();
+            if (input.equals("yes") || input.equals("y")) {
+                return true;
+            }
+            if (input.equals("no") || input.equals("n")) {
+                return false;
+            }
+            System.out.println("Please answer yes or no.");
+        }
     }
 
     private Equipment askEquipmentType(String id, String installationId,

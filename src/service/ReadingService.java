@@ -3,6 +3,7 @@ package service;
 import java.util.ArrayList;
 import exception.DuplicateIdException;
 import exception.InvalidReadingException;
+import exception.SolarException;
 import exception.UnknownEquipmentException;
 import model.Metric;
 import model.Reading;
@@ -17,6 +18,7 @@ public class ReadingService {
     private ThresholdRepository thresholdRepository;
     private EquipmentRepository equipmentRepository;
     private AnomalyService AnomalyService;
+    private String lastAnomalyCheckResult = "";
 
     public ReadingService(ReadingRepository readingRepository, ThresholdRepository thresholdRepository,EquipmentRepository equipmentRepository,AnomalyService anomalyService) {
     this.readingRepository = readingRepository;
@@ -28,12 +30,16 @@ public class ReadingService {
     
     public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
                               String dateTime, String operator) {
-                                
+        return addReading(id, equipmentId, metric, valueText, dateTime, "", operator);
+    }
+
+    public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
+                              String dateTime, String source, String operator) {
         requireEquipmentExists(equipmentId);
 
         Reading reading;
         try {
-            reading = Reading.of(id, equipmentId, metric, valueText, dateTime, operator);
+            reading = Reading.of(id, equipmentId, metric, valueText, dateTime, source, operator);
         } catch (IllegalArgumentException exception) {
             throw new InvalidReadingException(exception.getMessage());
         }
@@ -43,8 +49,16 @@ public class ReadingService {
         }
 
         readingRepository.addReading(reading);
-        AnomalyService.checkReading(reading.getId());
+        try {
+            lastAnomalyCheckResult = AnomalyService.checkReading(reading.getId());
+        } catch (SolarException | IllegalArgumentException | IllegalStateException exception) {
+            lastAnomalyCheckResult = "Reading saved, but automatic anomaly detection failed: " + exception.getMessage();
+        }
         return reading;
+    }
+
+    public String getLastAnomalyCheckResult() {
+        return lastAnomalyCheckResult;
     }
 
     public Reading getReadingById(String id) {

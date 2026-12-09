@@ -86,7 +86,11 @@ public class AnomalyRepository {
     }
 
     public String nextId() {
-        return "AN-" + (anomalys.size() + 1);
+        int candidate = 1;
+        while (getAnomalyById("AN-" + candidate) != null) {
+            candidate++;
+        }
+        return "AN-" + candidate;
     }
 
     public ArrayList<Anomaly> getActive() {

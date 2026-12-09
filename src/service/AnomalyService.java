@@ -8,6 +8,7 @@ import exception.UnknownEquipmentException;
 import java.util.ArrayList;
 import model.Anomaly;
 import model.Equipment;
+
 import model.Reading;
 import model.Threshold;
 import repository.AnomalyRepository;
@@ -43,25 +44,47 @@ public class AnomalyService {
             throw new UnknownEquipmentException(reading.getEquipmentId());
         }
 
-        Threshold threshold = thresholdRepository.find(equipment.getId(), reading.getMetric());
-        if (threshold == null || !threshold.isExceeded(reading.getValue())) {
-            return "";
+        Threshold threshold = null;
+        for (Threshold candidate
+                : thresholdRepository.getActiveThresholdsByEquipmentId(equipment.getId())) {
+            if (candidate.getMetric() == reading.getMetric()) {
+                threshold = candidate;
+                break;
+            }
+        }
+        if (threshold == null) {
+            return "No matching active Threshold found. No anomaly created.";
+        }
+        if (!threshold.isExceeded(reading.getValue())) {
+            return "Threshold not exceeded. No anomaly created.";
         }
 
-        if (anomalyRepository.findActive(equipment.getId(), threshold.getId()) != null) {
-            return "Threshold breached, but an anomaly is already active: no duplicate.";
+        Anomaly existing = anomalyRepository.findActive(equipment.getId(), threshold.getId());
+        if (existing != null) {
+            return "Threshold exceeded, but an active anomaly already exists. No duplicate was created.\n"
+                    + "Existing anomaly ID: " + existing.getId();
         }
 
         String description = reading.getMetric() + " = " + reading.getValue() + " "
                 + reading.getUnit() + " (" + threshold.toString() + ")";
 
-        Anomaly anomaly = new Anomaly(anomalyRepository.nextId(), equipment.getId(), reading.getId(), threshold.getId(), description, reading.getDateTime().substring(0, 10));
+        Anomaly anomaly = new Anomaly(anomalyRepository.nextId(), equipment.getId(), reading.getId(),
+                threshold.getId(), description, reading.getDateTime().substring(0, 10));
 
         anomalyRepository.addAnomaly(anomaly);
         equipment.setStatus(false);
         equipmentRepository.saveChanges();
-        return "THRESHOLD BREACHED -> " + anomaly;
+        return "WARNING: Threshold exceeded!\n"
+                + "Automatic anomaly created successfully.\n"
+                + "Anomaly ID: " + anomaly.getId() + "\n"
+                + "Equipment ID: " + equipment.getId() + "\n"
+                + "Metric: " + reading.getMetric().name() + "\n"
+                + "Reading value: " + reading.getValue() + " " + reading.getUnit() + "\n"
+                + "Threshold: minimum=" + threshold.getMinValue()
+                + ", maximum=" + threshold.getMaxValue() + " " + threshold.getUnit();
     }
+
+
 
     public void addAnomaly(Anomaly anomaly) {
         if (anomaly == null) {

@@ -2,6 +2,7 @@ package repository;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import exception.DuplicateIdException;
 import model.Metric;
 import model.Threshold;
 import storage.FileStorage;
@@ -34,6 +35,9 @@ public class ThresholdRepository {
     }
 
     public void addThreshold(Threshold threshold) {
+        if (getThresholdById(threshold.getId()) != null) {
+            throw new DuplicateIdException(threshold.getId());
+        }
         thresholds.add(threshold);
         try {
             saveChanges();

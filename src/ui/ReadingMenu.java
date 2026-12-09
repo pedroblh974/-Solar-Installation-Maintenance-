@@ -8,7 +8,6 @@ import java.util.Scanner;
 import model.DomainValidation;
 import model.Metric;
 import model.Reading;
-import model.Threshold;
 import service.ReadingService;
 
 public class ReadingMenu {
@@ -80,13 +79,16 @@ public class ReadingMenu {
         if (dateTime.isEmpty()) {
             dateTime = LocalDateTime.now().withNano(0).toString();
         }
+        String source = ask("Source (sensor, manual, ...)");
         String operator = ask("Operator (optional)");
-        Reading reading = readingService.addReading(id, equipmentId, metric, value, dateTime, operator);
-        System.out.println("Reading saved: " + reading);
-
-        ArrayList<Threshold> triggered = readingService.getTriggeredThresholds(reading);
-        for (Threshold threshold : triggered) {
-            System.out.println("WARNING: threshold exceeded -> " + threshold);
+        Reading reading = readingService.addReading(
+                id, equipmentId, metric, value, dateTime, source, operator);
+        System.out.println("Reading saved successfully.");
+        String anomalyResult = readingService.getLastAnomalyCheckResult();
+        if (anomalyResult == null || anomalyResult.isEmpty()) {
+            System.out.println("Automatic anomaly detection did not return a result.");
+        } else {
+            System.out.println(anomalyResult);
         }
     }
 

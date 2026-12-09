@@ -1,6 +1,7 @@
 package ui;
 
 import java.util.Scanner;
+import repository.ThresholdRepository;
 import service.AnomalyService;
 import service.EquipmentService;
 import service.InstallationService;
@@ -15,12 +16,14 @@ public class MainMenu {
     private final ReadingService readingService;
     private final AnomalyService anomalyService;
     private final MaintenanceService maintenanceService;
+    private final ThresholdRepository thresholdRepository;
 
     public MainMenu(InstallationService installationService,
             EquipmentService equipmentService,
             ReadingService readingService,
             AnomalyService anomalyService,
-            MaintenanceService maintenanceService) {
+            MaintenanceService maintenanceService,
+            ThresholdRepository thresholdRepository) {
 
         scanner = new Scanner(System.in);
         this.installationService = installationService;
@@ -28,6 +31,7 @@ public class MainMenu {
         this.readingService = readingService;
         this.anomalyService = anomalyService;
         this.maintenanceService = maintenanceService;
+        this.thresholdRepository = thresholdRepository;
     }
 
     public void start() {
@@ -60,7 +64,7 @@ public class MainMenu {
                     break;
 
                 case "2":
-                    new EquipmentMenu(scanner, equipmentService).run();
+                    new EquipmentMenu(scanner, equipmentService, thresholdRepository).run();
                     break;
 
                 case "3":
