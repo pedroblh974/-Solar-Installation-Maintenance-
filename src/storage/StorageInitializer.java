@@ -5,8 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import exception.StorageException;
-
 public final class StorageInitializer {
     private StorageInitializer() {
     }
@@ -21,7 +19,8 @@ public final class StorageInitializer {
                 }
             }
         } catch (IOException exception) {
-            throw new StorageException("Cannot initialize data directory " + directory.toAbsolutePath(), exception);
+            throw new IllegalStateException(
+                    "Cannot initialize data directory " + directory.toAbsolutePath(), exception);
         }
     }
 }

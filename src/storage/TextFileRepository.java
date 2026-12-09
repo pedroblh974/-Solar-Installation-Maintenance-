@@ -3,15 +3,14 @@ package storage;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-import exception.StorageException;
 import model.Identifiable;
-import repository.FlushableRepository;
-import repository.InMemoryRepository;
 
-public abstract class TextFileRepository<T extends Identifiable> extends InMemoryRepository<T>
-        implements FlushableRepository<T> {
+public abstract class TextFileRepository<T extends Identifiable> {
+
     private final Path file;
+    private final ArrayList<T> records = new ArrayList<>();
 
     protected TextFileRepository(Path directory, String fileName) {
         this.file = directory.resolve(fileName);
@@ -24,91 +23,68 @@ public abstract class TextFileRepository<T extends Identifiable> extends InMemor
 
     protected abstract int expectedFieldCount();
 
-    protected final Path getFile() {
-        return file;
+    public ArrayList<T> findAll() {
+        return new ArrayList<>(records);
     }
 
-    protected final String location(int lineNumber) {
-        return file.getFileName() + " line " + lineNumber;
+    public Optional<T> findById(String id) {
+        for (T record : records) {
+            if (record.getId().equals(id)) {
+                return Optional.of(record);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public void add(T entity) {
+        if (entity == null) {
+            throw new IllegalArgumentException("Entity cannot be null");
+        }
+        if (findById(entity.getId()).isPresent()) {
+            throw new IllegalArgumentException("Duplicate id: " + entity.getId());
+        }
+        records.add(entity);
+        try {
+            flush();
+        } catch (RuntimeException exception) {
+            records.remove(entity);
+            throw exception;
+        }
+    }
+
+    public void removeById(String id) {
+        T entity = findById(id).orElse(null);
+        if (entity == null) {
+            return;
+        }
+        int index = records.indexOf(entity);
+        records.remove(index);
+        try {
+            flush();
+        } catch (RuntimeException exception) {
+            records.add(index, entity);
+            throw exception;
+        }
+    }
+
+    public void flush() {
+        ArrayList<List<String>> fields = new ArrayList<>();
+        for (T record : records) {
+            fields.add(toFields(record));
+        }
+        FileStorage.writeRecords(file, fields);
     }
 
     private void load() {
-        List<T> loaded = new ArrayList<>();
-        List<List<String>> records = FileStorage.readRecords(file);
-        for (int index = 0; index < records.size(); index++) {
-            String location = location(index + 1);
-            List<String> fields = records.get(index);
-            if (fields.size() != expectedFieldCount()) {
-                throw new StorageException("Malformed record in " + location + ": expected "
-                        + expectedFieldCount() + " fields, found " + fields.size());
+        List<List<String>> fields = FileStorage.readRecords(file);
+        for (int index = 0; index < fields.size(); index++) {
+            List<String> record = fields.get(index);
+            String location = file.getFileName() + " line " + (index + 1);
+            if (record.size() != expectedFieldCount()) {
+                throw new IllegalStateException("Invalid field count at " + location
+                        + ": expected " + expectedFieldCount() + ", found " + record.size());
             }
-            try {
-                loaded.add(fromFields(fields, location));
-            } catch (StorageException exception) {
-                throw exception;
-            } catch (RuntimeException exception) {
-                throw new StorageException("Invalid record in " + location + ": " + exception.getMessage(),
-                        exception);
-            }
-        }
-        try {
-            replaceAll(loaded);
-        } catch (RuntimeException exception) {
-            throw new StorageException("Invalid data in " + file.getFileName() + ": " + exception.getMessage(),
-                    exception);
-        }
-    }
-
-    @Override
-    public void flush() {
-        FileStorage.writeRecords(file, findAll().stream().map(this::toFields).toList());
-    }
-
-    protected static String value(String text) {
-        return text == null ? "-" : text;
-    }
-
-    protected static String optional(String text) {
-        return text == null || text.isBlank() || "-".equals(text) ? null : text;
-    }
-
-    protected static boolean parseBooleanField(String text, String fieldName, String location) {
-        if (text == null) {
-            throw new StorageException("Missing " + fieldName + " in " + location);
-        }
-        if ("true".equalsIgnoreCase(text)) {
-            return true;
-        }
-        if ("false".equalsIgnoreCase(text)) {
-            return false;
-        }
-        throw new StorageException("Invalid " + fieldName + " in " + location + ": " + text);
-    }
-
-    protected static int parseIntField(String text, String fieldName, String location) {
-        if (text == null) {
-            throw new StorageException("Missing " + fieldName + " in " + location);
-        }
-        double parsed;
-        try {
-            parsed = Double.parseDouble(text);
-        } catch (NumberFormatException exception) {
-            throw new StorageException("Invalid " + fieldName + " in " + location + ": " + text, exception);
-        }
-        if (!Double.isFinite(parsed) || parsed != Math.rint(parsed)) {
-            throw new StorageException("Invalid " + fieldName + " in " + location + ": " + text);
-        }
-        return (int) parsed;
-    }
-
-    protected static double parseDoubleField(String text, String fieldName, String location) {
-        if (text == null) {
-            throw new StorageException("Missing " + fieldName + " in " + location);
-        }
-        try {
-            return model.DomainValidation.requireNumber(text, fieldName);
-        } catch (IllegalArgumentException exception) {
-            throw new StorageException("Invalid " + fieldName + " in " + location + ": " + text, exception);
+            records.add(fromFields(record, location));
         }
     }
 }

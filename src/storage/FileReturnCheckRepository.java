@@ -1,32 +1,83 @@
 package storage;
 
 import java.nio.file.Path;
-import java.util.List;
+import java.util.ArrayList;
 
 import model.ReturnCheck;
-import repository.ReturnCheckRepository;
 
-public final class FileReturnCheckRepository extends TextFileRepository<ReturnCheck>
-        implements ReturnCheckRepository {
+public final class FileReturnCheckRepository {
+
+    private final FileStorage storage;
+    private final ArrayList<ReturnCheck> returnChecks = new ArrayList<>();
+
     public FileReturnCheckRepository(Path directory) {
-        super(directory, DataFiles.RETURN_CHECKS);
+        storage = new FileStorage(directory);
+        for (ArrayList<String> fields : storage.readRecords(DataFiles.RETURN_CHECKS)) {
+            FileStorage.requireFieldCount(fields, 7, DataFiles.RETURN_CHECKS);
+            returnChecks.add(new ReturnCheck(fields.get(0), fields.get(1), fields.get(2),
+                    fields.get(3), FileStorage.parseBoolean(
+                            fields.get(4), "return check result", DataFiles.RETURN_CHECKS),
+                    fields.get(5), fields.get(6)));
+        }
     }
 
-    @Override
-    protected int expectedFieldCount() {
-        return 7;
+    public void addReturnCheck(ReturnCheck returnCheck) {
+        if (returnCheck == null) {
+            throw new IllegalArgumentException("Return check cannot be null");
+        }
+        if (getReturnCheckById(returnCheck.getId()) != null) {
+            throw new IllegalArgumentException("Duplicate return check id: " + returnCheck.getId());
+        }
+        returnChecks.add(returnCheck);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            returnChecks.remove(returnCheck);
+            throw exception;
+        }
     }
 
-    @Override
-    protected List<String> toFields(ReturnCheck check) {
-        return List.of(check.getId(), check.getInterventionId(), check.getCheckDate(),
-                check.getChecker(), check.getResult(), value(check.getVerificationReadingId()),
-                value(check.getComment()));
+    public ReturnCheck getReturnCheckById(String id) {
+        for (ReturnCheck returnCheck : returnChecks) {
+            if (returnCheck.getId().equals(id)) {
+                return returnCheck;
+            }
+        }
+        return null;
     }
 
-    @Override
-    protected ReturnCheck fromFields(List<String> fields, String location) {
-        return new ReturnCheck(fields.get(0), fields.get(1), fields.get(2), fields.get(3),
-                fields.get(4), optional(fields.get(5)), optional(fields.get(6)));
+    public ArrayList<ReturnCheck> getAllReturnChecks() {
+        return new ArrayList<>(returnChecks);
+    }
+
+    public void removeReturnCheckById(String id) {
+        ReturnCheck returnCheck = getReturnCheckById(id);
+        if (returnCheck == null) {
+            return;
+        }
+        int index = returnChecks.indexOf(returnCheck);
+        returnChecks.remove(index);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            returnChecks.add(index, returnCheck);
+            throw exception;
+        }
+    }
+
+    public void saveChanges() {
+        ArrayList<ArrayList<String>> records = new ArrayList<>();
+        for (ReturnCheck check : returnChecks) {
+            ArrayList<String> fields = new ArrayList<>();
+            fields.add(check.getId());
+            fields.add(check.getinteventionId());
+            fields.add(check.getcheckDate());
+            fields.add(check.getchecker());
+            fields.add(Boolean.toString(check.getresult()));
+            fields.add(check.getnewReadingId());
+            fields.add(check.getcomment());
+            records.add(fields);
+        }
+        storage.writeRecords(DataFiles.RETURN_CHECKS, records);
     }
 }
