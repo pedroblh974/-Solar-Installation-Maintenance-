@@ -1,4 +1,3 @@
-
 import java.nio.file.Path;
 
 import repository.*;
@@ -10,56 +9,30 @@ public class Main {
     public static void main(String[] args) {
         Path dataDirectory = args.length > 0 ? Path.of(args[0]) : Path.of("data");
 
-        InstallationRepository installationRepo
-                = new InstallationRepository(dataDirectory);
+        InstallationRepository installationRepo = new InstallationRepository(dataDirectory);
+        EquipmentRepository equipmentRepo = new EquipmentRepository(dataDirectory);
+        ReadingRepository readingRepo = new ReadingRepository(dataDirectory);
+        ThresholdRepository thresholdRepo = new ThresholdRepository(dataDirectory);
+        AnomalyRepository anomalyRepo = new AnomalyRepository(dataDirectory);
+        InterventionRepository interventionRepo = new InterventionRepository(dataDirectory);
 
-        EquipmentRepository equipmentRepo
-                = new EquipmentRepository(dataDirectory);
-
-        ReadingRepository readingRepo
-                = new ReadingRepository(dataDirectory);
-
-        ThresholdRepository thresholdRepo
-                = new ThresholdRepository(dataDirectory);
-
-        AnomalyRepository anomalyRepo
-                = new AnomalyRepository(dataDirectory);
-
-        InterventionRepository interventionRepo
-                = new InterventionRepository(dataDirectory);
-
-        
-        InstallationService installationService
-                = new InstallationService(installationRepo);
-
+        InstallationService installationService = new InstallationService(installationRepo);
         EquipmentService equipmentService = new EquipmentService(equipmentRepo);
 
-        ReadingService readingService
-                = new ReadingService(
-                        readingRepo,
-                        thresholdRepo,
-                        equipmentRepo
-                );
+        AnomalyService anomalyService = new AnomalyService(
+                anomalyRepo, thresholdRepo, readingRepo, equipmentRepo);
 
-        AnomalyService anomalyService
-                = new AnomalyService(
-                        anomalyRepo,
-                        thresholdRepo,
-                        readingRepo,
-                        equipmentRepo
-                );
+        ReadingService readingService = new ReadingService(
+                readingRepo, thresholdRepo, equipmentRepo, anomalyService);
 
-        MaintenanceService maintenanceService
-                = new MaintenanceService(interventionRepo);
+        MaintenanceService maintenanceService = new MaintenanceService(interventionRepo);
 
-        // Start the application
         MainMenu mainMenu = new MainMenu(
                 installationService,
                 equipmentService,
                 readingService,
                 anomalyService,
-                maintenanceService
-        );
+                maintenanceService);
 
         mainMenu.start();
     }

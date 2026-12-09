@@ -10,29 +10,30 @@ import model.Threshold;
 import repository.EquipmentRepository;
 import repository.ReadingRepository;
 import repository.ThresholdRepository;
+import service.AnomalyService;
 
 public class ReadingService {
     private ReadingRepository readingRepository;
     private ThresholdRepository thresholdRepository;
     private EquipmentRepository equipmentRepository;
+    private AnomalyService AnomalyService;
 
-    public ReadingService(ReadingRepository readingRepository,
-                          ThresholdRepository thresholdRepository,
-                          EquipmentRepository equipmentRepository) {
-        this.readingRepository = readingRepository;
-        this.thresholdRepository = thresholdRepository;
-        this.equipmentRepository = equipmentRepository;
-    }
+    public ReadingService(ReadingRepository readingRepository, ThresholdRepository thresholdRepository,EquipmentRepository equipmentRepository,AnomalyService anomalyService) {
+    this.readingRepository = readingRepository;
+    this.thresholdRepository = thresholdRepository;
+    this.equipmentRepository = equipmentRepository;
+    this.AnomalyService = anomalyService;
+}
 
     
     public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
-                              String dateTime, String source, String operator) {
+                              String dateTime, String operator) {
                                 
         requireEquipmentExists(equipmentId);
 
         Reading reading;
         try {
-            reading = Reading.of(id, equipmentId, metric, valueText, dateTime, source, operator);
+            reading = Reading.of(id, equipmentId, metric, valueText, dateTime, operator);
         } catch (IllegalArgumentException exception) {
             throw new InvalidReadingException(exception.getMessage());
         }
@@ -42,6 +43,7 @@ public class ReadingService {
         }
 
         readingRepository.addReading(reading);
+        AnomalyService.checkReading(reading.getId());
         return reading;
     }
 

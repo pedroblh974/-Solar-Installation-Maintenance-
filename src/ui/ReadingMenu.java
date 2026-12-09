@@ -80,11 +80,8 @@ public class ReadingMenu {
         if (dateTime.isEmpty()) {
             dateTime = LocalDateTime.now().withNano(0).toString();
         }
-        String source = ask("Source (sensor, manual, ...)");
         String operator = ask("Operator (optional)");
-
-        Reading reading = readingService.addReading(
-                id, equipmentId, metric, value, dateTime, source, operator);
+        Reading reading = readingService.addReading(id, equipmentId, metric, value, dateTime, operator);
         System.out.println("Reading saved: " + reading);
 
         ArrayList<Threshold> triggered = readingService.getTriggeredThresholds(reading);

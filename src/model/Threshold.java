@@ -12,8 +12,7 @@ public class Threshold implements Identifiable {
     private double maxValue;
     private boolean active;
 
-    public Threshold(String id, String equipmentId, Metric metric,
-                     double minValue, double maxValue, String severity, boolean active) {
+    public Threshold(String id, String equipmentId, Metric metric,double minValue, double maxValue, boolean active) {
         this.id = DomainValidation.requireText(id, "Threshold id");
         this.equipmentId = requireEquipmentId(equipmentId);
         if (metric == null) {
@@ -25,18 +24,11 @@ public class Threshold implements Identifiable {
         this.active = active;
     }
 
-   
-    public Threshold(String id, String equipmentId, Metric metric,
-                     double minValue, double maxValue, String severity) {
-        this(id, equipmentId, metric, minValue, maxValue, severity, true);
-    }
-
-    
-    public static Threshold of(String id, String equipmentId, Metric metric,
-                               String minText, String maxText, String severity, boolean active) {
+   public static Threshold of(String id, String equipmentId, Metric metric,
+                               String minText, String maxText, boolean active) {
         double min = DomainValidation.requireNumber(minText, "Minimum value");
         double max = DomainValidation.requireNumber(maxText, "Maximum value");
-        return new Threshold(id, equipmentId, metric, min, max, severity, active);
+        return new Threshold(id, equipmentId, metric, min, max, active);
     }
 
     private static String requireEquipmentId(String equipmentId) {

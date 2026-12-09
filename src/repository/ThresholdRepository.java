@@ -25,7 +25,7 @@ public class ThresholdRepository {
                         Metric.valueOf(fields.get(2)),
                         FileStorage.parseDouble(fields.get(3), "minimum threshold", FILE_NAME),
                         FileStorage.parseDouble(fields.get(4), "maximum threshold", FILE_NAME),
-                        "", FileStorage.parseBoolean(fields.get(5), "active status", FILE_NAME)));
+                        FileStorage.parseBoolean(fields.get(5), "active status", FILE_NAME)));
             } catch (IllegalArgumentException exception) {
                 throw new IllegalStateException("Invalid threshold record in " + FILE_NAME,
                         exception);

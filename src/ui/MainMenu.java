@@ -34,7 +34,7 @@ public class MainMenu {
 
         ReadingMenu readingMenu = new ReadingMenu(scanner, readingService);
         AnomalyMenu anomalyMenu = new AnomalyMenu(scanner, anomalyService);
-
+        
         MaintenanceMenu maintenanceMenu = new MaintenanceMenu(
                 scanner, maintenanceService, anomalyService
         );

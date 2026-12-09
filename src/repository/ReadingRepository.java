@@ -19,12 +19,12 @@ public class ReadingRepository {
     public ReadingRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
-            FileStorage.requireFieldCount(fields, 7, FILE_NAME);
+            FileStorage.requireFieldCount(fields, 6, FILE_NAME);
             try {
                 readings.add(new Reading(fields.get(0), fields.get(1),
                         Metric.valueOf(fields.get(2)),
                         FileStorage.parseDouble(fields.get(3), "reading value", FILE_NAME),
-                        fields.get(4), fields.get(5), fields.get(6)));
+                        fields.get(4), fields.get(5)));
             } catch (IllegalArgumentException exception) {
                 throw new IllegalStateException("Invalid reading record in " + FILE_NAME,
                         exception);
@@ -102,7 +102,6 @@ public class ReadingRepository {
             fields.add(reading.getMetric().name());
             fields.add(Double.toString(reading.getValue()));
             fields.add(reading.getDateTime());
-            fields.add(reading.getSource());
             fields.add(reading.getOperator());
             records.add(fields);
         }
