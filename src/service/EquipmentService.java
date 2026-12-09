@@ -9,27 +9,27 @@ import repository.EquipmentRepository;
 
 public class EquipmentService {
 
-   private EquipmentRepository repository;
+    private EquipmentRepository repository;
 
-    public EquipmentService() {
-       repository = new EquipmentRepository();
-     }
-    
-     public void addEquipment(Equipment equipment) {
-          repository.addEquipment(equipment);
-     }
-    
-     public Equipment getEquipmentById(String id) {
-          return repository.getEquipmentById(id);
-     }
-    
-     public ArrayList<Equipment> getAllEquipment() {
-          return repository.getAllEquipment();
-     }
-    
-     public void removeEquipmentById(String id) {
-          repository.removeEquipmentById(id);
-     }
+    public EquipmentService(EquipmentRepository repository) {
+        this.repository = repository;
+    }
+
+    public void addEquipment(Equipment equipment) {
+        repository.addEquipment(equipment);
+    }
+
+    public Equipment getEquipmentById(String id) {
+        return repository.getEquipmentById(id);
+    }
+
+    public ArrayList<Equipment> getAllEquipment() {
+        return repository.getAllEquipment();
+    }
+
+    public void removeEquipmentById(String id) {
+        repository.removeEquipmentById(id);
+    }
 
     public void EquipmentStatus(String id, boolean status) {
         Equipment equipment = repository.getEquipmentById(id);
@@ -45,7 +45,7 @@ public class EquipmentService {
         }
     }
 
-    public double calculateUsableCapacity(String id){
+    public double calculateUsableCapacity(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
@@ -54,7 +54,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public double calculateMaxChargePower(String id){
+    public double calculateMaxChargePower(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
@@ -63,7 +63,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public double calculateMaxDischargePower(String id){
+    public double calculateMaxDischargePower(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
@@ -72,7 +72,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public boolean isCycleLimitReached(String id){
+    public boolean isCycleLimitReached(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
@@ -81,7 +81,7 @@ public class EquipmentService {
         return false;
     }
 
-    public int calculateRemainingCycles(String id){
+    public int calculateRemainingCycles(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
@@ -90,7 +90,7 @@ public class EquipmentService {
         return 0;
     }
 
-    public double calculateMaximumPower(String id){
+    public double calculateMaximumPower(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
@@ -99,7 +99,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public boolean isPanelEfficiencyAcceptable(String id, double minimumEfficiency){
+    public boolean isPanelEfficiencyAcceptable(String id, double minimumEfficiency) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
@@ -108,7 +108,7 @@ public class EquipmentService {
         return false;
     }
 
-    public boolean isPanelVoltageCompatible(String id, double maxVoltage){
+    public boolean isPanelVoltageCompatible(String id, double maxVoltage) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
@@ -116,8 +116,8 @@ public class EquipmentService {
         }
         return false;
     }
-    
-    public double calculateMaxInputPower(String id){
+
+    public double calculateMaxInputPower(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Inverter) {
             Inverter inverter = (Inverter) equipment;
@@ -126,7 +126,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public double calculateRatedOutputPowerW(String id){
+    public double calculateRatedOutputPowerW(String id) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Inverter) {
             Inverter inverter = (Inverter) equipment;
@@ -135,7 +135,7 @@ public class EquipmentService {
         return 0.0;
     }
 
-    public boolean isInverterEfficiencyAcceptable(String id, double minimumEfficiency){
+    public boolean isInverterEfficiencyAcceptable(String id, double minimumEfficiency) {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Inverter) {
             Inverter inverter = (Inverter) equipment;

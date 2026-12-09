@@ -56,11 +56,11 @@ public class MainMenu {
             switch (choice) {
 
                 case "1":
-                    InstallationMenu.display(scanner, installationService);
+                    InstallationMenu.display(installationService);
                     break;
 
                 case "2":
-                    EquipmentMenu.display(scanner, equipmentService);
+                    EquipmentMenu.display(equipmentService);
                     break;
 
                 case "3":
@@ -73,16 +73,6 @@ public class MainMenu {
 
                 case "5":
                     maintenanceMenu.show();
-                    break;
-
-                case "6":
-                    new DemoScenario(
-                            installationService,
-                            equipmentService,
-                            readingService,
-                            anomalyService,
-                            maintenanceService
-                    ).run();
                     break;
 
                 case "0":

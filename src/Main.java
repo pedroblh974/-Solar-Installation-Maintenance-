@@ -7,7 +7,6 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Create repositories
         InstallationRepository installationRepo
                 = new InstallationRepository();
 
@@ -30,8 +29,7 @@ public class Main {
         InstallationService installationService
                 = new InstallationService(installationRepo);
 
-        EquipmentService equipmentService
-                = new EquipmentService(equipmentRepo);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepo);
 
         ReadingService readingService
                 = new ReadingService(
