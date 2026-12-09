@@ -21,7 +21,7 @@ public class Inverter extends Equipment {
         this.outputVoltage = DomainValidation.requirePositive(outputVoltage, "Output Voltage");
         this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
-        this.phases = (int) DomainValidation.requireInRange(phases, 1, 3, "Phases");
+        this.phases = DomainValidation.requireValidPhases(phases);
     }
 
     public String getType() {
@@ -99,7 +99,6 @@ public class Inverter extends Equipment {
     public boolean isEfficiencyAcceptable(double minimumEfficiency) {
         DomainValidation.requireInRange( minimumEfficiency, 0, 100, "Minimum Efficiency");
         return efficiency >= minimumEfficiency;
-
 }
 
     }

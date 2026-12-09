@@ -1,18 +1,45 @@
 package repository;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Metric;
 import model.Reading;
+import storage.FileStorage;
 
 public class ReadingRepository {
-    private ArrayList<Reading> readings;
+
+    private static final String FILE_NAME = "readings.txt";
+    private final ArrayList<Reading> readings = new ArrayList<>();
+    private final FileStorage storage;
 
     public ReadingRepository() {
-        this.readings = new ArrayList<>();
+        storage = null;
+    }
+
+    public ReadingRepository(Path dataDirectory) {
+        storage = new FileStorage(dataDirectory);
+        for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
+            FileStorage.requireFieldCount(fields, 7, FILE_NAME);
+            try {
+                readings.add(new Reading(fields.get(0), fields.get(1),
+                        Metric.valueOf(fields.get(2)),
+                        FileStorage.parseDouble(fields.get(3), "reading value", FILE_NAME),
+                        fields.get(4), fields.get(5), fields.get(6)));
+            } catch (IllegalArgumentException exception) {
+                throw new IllegalStateException("Invalid reading record in " + FILE_NAME,
+                        exception);
+            }
+        }
     }
 
     public void addReading(Reading reading) {
         readings.add(reading);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            readings.remove(reading);
+            throw exception;
+        }
     }
 
     public Reading getReadingById(String id) {
@@ -52,7 +79,33 @@ public class ReadingRepository {
     public void removeReadingById(String id) {
         Reading reading = getReadingById(id);
         if (reading != null) {
-            readings.remove(reading);
+            int index = readings.indexOf(reading);
+            readings.remove(index);
+            try {
+                saveChanges();
+            } catch (RuntimeException exception) {
+                readings.add(index, reading);
+                throw exception;
+            }
         }
+    }
+
+    public void saveChanges() {
+        if (storage == null) {
+            return;
+        }
+        ArrayList<ArrayList<String>> records = new ArrayList<>();
+        for (Reading reading : readings) {
+            ArrayList<String> fields = new ArrayList<>();
+            fields.add(reading.getId());
+            fields.add(reading.getEquipmentId());
+            fields.add(reading.getMetric().name());
+            fields.add(Double.toString(reading.getValue()));
+            fields.add(reading.getDateTime());
+            fields.add(reading.getSource());
+            fields.add(reading.getOperator());
+            records.add(fields);
+        }
+        storage.writeRecords(FILE_NAME, records);
     }
 }

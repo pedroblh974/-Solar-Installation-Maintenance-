@@ -1,4 +1,6 @@
 
+import java.nio.file.Path;
+
 import repository.*;
 import service.*;
 import ui.MainMenu;
@@ -6,24 +8,25 @@ import ui.MainMenu;
 public class Main {
 
     public static void main(String[] args) {
+        Path dataDirectory = args.length > 0 ? Path.of(args[0]) : Path.of("data");
 
         InstallationRepository installationRepo
-                = new InstallationRepository();
+                = new InstallationRepository(dataDirectory);
 
         EquipmentRepository equipmentRepo
-                = new EquipmentRepository();
+                = new EquipmentRepository(dataDirectory);
 
         ReadingRepository readingRepo
-                = new ReadingRepository();
+                = new ReadingRepository(dataDirectory);
 
         ThresholdRepository thresholdRepo
-                = new ThresholdRepository();
+                = new ThresholdRepository(dataDirectory);
 
         AnomalyRepository anomalyRepo
-                = new AnomalyRepository();
+                = new AnomalyRepository(dataDirectory);
 
         InterventionRepository interventionRepo
-                = new InterventionRepository();
+                = new InterventionRepository(dataDirectory);
 
         
         InstallationService installationService

@@ -59,6 +59,7 @@ public class AnomalyService {
 
         anomalyRepository.addAnomaly(anomaly);
         equipment.setStatus(false);
+        equipmentRepository.saveChanges();
         return "THRESHOLD BREACHED -> " + anomaly;
     }
 
@@ -83,6 +84,7 @@ public class AnomalyService {
     public void closeAnomaly(String id, String closureDate) {
         Anomaly anomaly = getAnomalyById(id);
         anomaly.close(closureDate);
+        anomalyRepository.saveChanges();
     }
 
     public ArrayList<Anomaly> getActiveAnomalies() {

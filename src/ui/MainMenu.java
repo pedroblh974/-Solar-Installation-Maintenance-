@@ -56,11 +56,11 @@ public class MainMenu {
             switch (choice) {
 
                 case "1":
-                    InstallationMenu.display(installationService);
+                    InstallationMenu.display(scanner, installationService);
                     break;
 
                 case "2":
-                    EquipmentMenu.display(equipmentService);
+                    EquipmentMenu.display(scanner, equipmentService);
                     break;
 
                 case "3":

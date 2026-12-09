@@ -8,8 +8,7 @@ import model.Panel;
 import service.EquipmentService;
 
 public class EquipmentMenu {
-     public static void display(EquipmentService service) {
-        Scanner sc = new Scanner(System.in);
+     public static void display(Scanner sc, EquipmentService service) {
         int choice = -1;
         while (choice !=0) {
          System.out.println("Equipment Menu:");
@@ -71,7 +70,9 @@ public class EquipmentMenu {
 
                 System.out.println("Enter State Of Health:");
                 double stateOfHealth = sc.nextDouble();
-                equipment = new Battery(id, name, model, installationId, status, lastMaintenanceDate, capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth);
+                System.out.println("Enter Temperature:");
+                double temperature = sc.nextDouble();
+                equipment = new Battery(id, name, model, installationId, status, lastMaintenanceDate, capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
                 } 
                 else if (typeChoice ==2){
                 System.out.println("Enter Rated Power (W):");
@@ -169,7 +170,6 @@ public class EquipmentMenu {
                 System.out.println("Invalid choice.Try again.");
             }
         }
-        sc.close();
      }
 
 }

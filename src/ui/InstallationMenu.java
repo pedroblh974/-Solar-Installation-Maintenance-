@@ -6,8 +6,7 @@ import service.InstallationService;
 
 public class InstallationMenu{
 
-    public static void display(InstallationService service) {
-        Scanner sc = new Scanner(System.in);
+    public static void display(Scanner sc, InstallationService service) {
         int choice = -1;
         while (choice != 0) {
             System.out.println("Installation Menu:");
@@ -76,7 +75,6 @@ public class InstallationMenu{
             else if (choice != 0) {
                 System.out.println("Invalid choice. Try again.");
             }
-            sc.close();
 }
     }
 }
