@@ -10,9 +10,8 @@ public class Inverter extends Equipment {
     private double efficiency;
     private double frequencyHz;
 
-
-    public Inverter(String id, String name, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz) {
-        super(id, name, installationId, status, lastMaintenanceDate);
+    public Inverter(String id, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz, int phases) {
+        super(id, installationId, status, lastMaintenanceDate);
         this.type = DomainValidation.requireText(type, "Inverter Type");
         this.ratedPowerKw = DomainValidation.requirePositive(ratedPowerKw, "Rated Power");
         this.maxInputVoltage = DomainValidation.requirePositive(maxInputVoltage, "Max Input Voltage");
@@ -93,4 +92,3 @@ public class Inverter extends Equipment {
 }
 
     }
-

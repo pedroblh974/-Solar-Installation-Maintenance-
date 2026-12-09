@@ -115,7 +115,6 @@ public class EquipmentRepository {
         ArrayList<String> fields = new ArrayList<>();
 
         fields.add(equipment.getId());
-        fields.add(equipment.getName());
         fields.add(equipment.getInstallationId());
         fields.add(Boolean.toString(equipment.isStatus()));
         fields.add(equipment.getLastMaintenanceDate());
@@ -166,27 +165,27 @@ public class EquipmentRepository {
         String location = FILE_NAME;
 
         String id = fields.get(0);
-        String name = fields.get(1);
-        String installationId = fields.get(3);
-        boolean status = FileStorage.parseBoolean(
-                fields.get(4), "equipment status", location);
-        String lastMaintenanceDate = fields.get(5);
+        String installationId = fields.get(1);
+        boolean status = FileStorage.parseBoolean(fields.get(2), "equipment status", location);
+        String lastMaintenanceDate = fields.get(3);
 
-        return switch (fields.get(6)) {
+        return switch (fields.get(4)) {
 
             case "INVERTER" -> {
                 FileStorage.requireFieldCount(fields, 15, location);
 
                 yield new Inverter(
-                        id, name, installationId,status, lastMaintenanceDate,
-                        fields.get(7),
-                        FileStorage.parseDouble(fields.get(8), "rated power", location),
-                        FileStorage.parseDouble(fields.get(9), "maximum input voltage", location),
-                        FileStorage.parseDouble(fields.get(10), "maximum input current", location),
-                        FileStorage.parseDouble(fields.get(11), "output voltage", location),
-                        FileStorage.parseDouble(fields.get(12), "efficiency", location),
-                        FileStorage.parseDouble(fields.get(13), "frequency", location)
-                        
+
+                        id, installationId, status, lastMaintenanceDate,
+                        fields.get(5),
+                        FileStorage.parseDouble(fields.get(6), "rated power", location),
+                        FileStorage.parseDouble(fields.get(7), "maximum input voltage", location),
+                        FileStorage.parseDouble(fields.get(8), "maximum input current", location),
+                        FileStorage.parseDouble(fields.get(9), "output voltage", location),
+                        FileStorage.parseDouble(fields.get(10), "efficiency", location),
+                        FileStorage.parseDouble(fields.get(11), "frequency", location),
+                        FileStorage.parseInt(fields.get(12), "phases", location)
+>>>>>>> recover-battery-work
                 );
             }
 
@@ -209,14 +208,14 @@ public class EquipmentRepository {
             case "BATTERY" -> {
                 FileStorage.requireFieldCount(fields, 16, location);
 
-                yield new Battery(
-                        id, name, installationId , status, lastMaintenanceDate,
-                        FileStorage.parseDouble(fields.get(7), "capacity", location),
-                        FileStorage.parseDouble(fields.get(8), "normal voltage", location),
-                        FileStorage.parseDouble(fields.get(9), "maximum charge current", location),
-                        FileStorage.parseDouble(fields.get(10), "maximum discharge current", location),
-                        FileStorage.parseDouble(fields.get(11), "depth of discharge", location),
-                        FileStorage.parseInt(fields.get(12), "cycle count", location),
+                yield new Battery(id, name, model, installationId, status, lastMaintenanceDate,
+                        FileStorage.parseDouble(fields.get(5), "capacity", location),
+                        FileStorage.parseDouble(fields.get(6), "normal voltage", location),
+                        FileStorage.parseDouble(fields.get(7), "maximum charge current", location),
+                        FileStorage.parseDouble(fields.get(8), "maximum discharge current", location),
+                        FileStorage.parseDouble(fields.get(9), "depth of discharge", location),
+                        FileStorage.parseInt(fields.get(10), "cycle count", location),
+>>>>>>> recover-battery-work
                         FileStorage.parseInt(fields.get(13), "maximum cycle count", location),
                         FileStorage.parseDouble(fields.get(14), "state of health", location),
                         FileStorage.parseDouble(fields.get(15), "temperature", location)
