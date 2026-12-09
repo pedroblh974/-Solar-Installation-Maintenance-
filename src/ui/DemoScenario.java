@@ -14,7 +14,7 @@ import service.ReadingService;
 public class DemoScenario {
 
     private final InstallationService installationService;
-    private final EquipmentService 1;
+    private final EquipmentService equipmentService;
     private final ReadingService readingService;
     private final AnomalyService anomalyService;
     private final MaintenanceService maintenanceService;

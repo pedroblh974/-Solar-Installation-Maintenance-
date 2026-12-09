@@ -27,6 +27,7 @@ public class ReadingService {
     
     public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
                               String dateTime, String source, String operator) {
+                                
         requireEquipmentExists(equipmentId);
 
         Reading reading;

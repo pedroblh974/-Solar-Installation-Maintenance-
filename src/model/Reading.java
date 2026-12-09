@@ -18,8 +18,8 @@ public class Reading implements Identifiable {
 
     public Reading(String id, String equipmentId, Metric metric, double value,
                    Unit unit, String dateTime, String source, String operator) {
-        this.id = DomainValidation.isValidReadingId(id) ? id : DomainValidation.requireText(id, "Id");
-        this.equipmentId = requireEquipmentId(equipmentId);
+        this.id = DomainValidation.requireReadingId(id);
+        this.equipmentId = DomainValidation.requireEquipmentId(equipmentId);
         this.metric = requireMetric(metric);
         this.value = DomainValidation.requireInRange(
                 value, -Double.MAX_VALUE, Double.MAX_VALUE, "Value");
@@ -59,14 +59,6 @@ public class Reading implements Identifiable {
                             + " (expected " + metric.getUnit() + ")");
         }
         return unit;
-    }
-
-    private static String requireEquipmentId(String equipmentId) {
-        String value = DomainValidation.requireText(equipmentId, "Equipment id");
-        if (!DomainValidation.isValidEquipmentId(value)) {
-            throw new IllegalArgumentException("Invalid equipment id: " + value);
-        }
-        return value;
     }
 
     private static String requireDateTime(String value) {

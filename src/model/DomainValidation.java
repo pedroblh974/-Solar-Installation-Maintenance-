@@ -92,4 +92,12 @@ public final class DomainValidation {
     }
     return phases;
 }
+public static String requireReadingId(String id) {
+    String value = DomainValidation.requireText(id, "Id");
+    if (!DomainValidation.isValidReadingId(value)) {
+        throw new IllegalArgumentException(
+                "Invalid reading id (expected format RD-xxx): " + value);
+    }
+    return value;
+}
 }

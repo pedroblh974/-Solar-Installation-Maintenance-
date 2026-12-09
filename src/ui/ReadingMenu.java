@@ -70,8 +70,8 @@ public class ReadingMenu {
     }
 
     private void addReading() {
-        String id = ask("Reading id");
-        String equipmentId = ask("Equipment id (EQ-...)");
+        String id = askReadingId();
+        String equipmentId = ask("Equipment id (EQ-...)");            
         Metric metric = askMetric();
         String value = ask("Value (" + metric.getUnit() + ")");
         String dateTime = ask("Date and time (yyyy-MM-ddTHH:mm:ss, empty = now)");
@@ -147,4 +147,19 @@ public class ReadingMenu {
         System.out.print(label + ": ");
         return scanner.nextLine().trim();
     }
+    private String askReadingId() {
+    while (true) {
+        String id = ask("Reading id (RD-...)");
+        if (!model.DomainValidation.isValidReadingId(id)) {
+            System.out.println("Invalid reading id (expected format RD-xxx), try again.");
+            continue;
+        }
+        if (readingService.getAllReadings().stream()
+                .anyMatch(r -> r.getId().equals(id))) {
+            System.out.println("Reading id already exists, try again.");
+            continue;
+        }
+        return id;
+    }
+}
 }
