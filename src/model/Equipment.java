@@ -4,13 +4,15 @@ package model;
 public abstract class Equipment implements Identifiable {
 
     protected String id;
+    protected String name;
     protected String installationId;
     protected boolean status;
     protected String lastMaintenanceDate;
 
-    public Equipment(String id, String installationId,
+    public Equipment(String id, String name, String installationId,
                      boolean status, String lastMaintenanceDate) {
         this.id = DomainValidation.requireEquipmentId(id);
+        this.name = DomainValidation.requireText(name, "Name");
         this.installationId = DomainValidation.requireInstallationId(installationId);
         this.status = status;
         this.lastMaintenanceDate = DomainValidation.requireDate(lastMaintenanceDate, "Last Maintenance Date");
@@ -20,6 +22,15 @@ public abstract class Equipment implements Identifiable {
     public String getId() {
         return id;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = DomainValidation.requireText(name, "Name");
+    }
+
 
     public String getInstallationId() {
         return installationId;

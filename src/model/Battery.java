@@ -12,9 +12,13 @@ public class Battery extends Equipment {
     private double stateOfHealth;
     private double temperature;
 
-    public Battery(String id,String installationId, boolean status,String lastMaintenanceDate, double capacity, double normalVoltage, double maxChargeCurrent, double maxDischargeCurrent,double depthOfDischarge, int cycleCount,int maxCycleCount, double stateOfHealth, double temperature) {
+    public Battery(String id, String name, String installationId, boolean status,
+                   String lastMaintenanceDate, double capacity, double normalVoltage,
+                   double maxChargeCurrent, double maxDischargeCurrent,
+                   double depthOfDischarge, int cycleCount, int maxCycleCount,
+                   double stateOfHealth, double temperature) {
 
-        super(id, installationId, status, lastMaintenanceDate);
+        super(id, name, installationId, status, lastMaintenanceDate);
         this.capacity = DomainValidation.requirePositive(capacity, "Capacity");
         this.normalVoltage = DomainValidation.requirePositive( normalVoltage, "Normal Voltage");
         this.maxChargeCurrent = DomainValidation.requirePositive( maxChargeCurrent, "Max Charge Current");
@@ -24,6 +28,16 @@ public class Battery extends Equipment {
         this.cycleCount = (int) DomainValidation.requireInRange(cycleCount, 0, this.maxCycleCount, "Cycle Count");
         this.stateOfHealth = DomainValidation.requireInRange(stateOfHealth, 0, 100, "State of Health");
         this.temperature = DomainValidation.requireInRange(temperature, -50, 100, "Temperature");
+    }
+
+    public Battery(String id, String installationId, boolean status,
+                   String lastMaintenanceDate, double capacity, double normalVoltage,
+                   double maxChargeCurrent, double maxDischargeCurrent,
+                   double depthOfDischarge, int cycleCount, int maxCycleCount,
+                   double stateOfHealth, double temperature) {
+        this(id, id, installationId, status, lastMaintenanceDate, capacity, normalVoltage,
+                maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount,
+                maxCycleCount, stateOfHealth, temperature);
     }
 
     public double getCapacity() {

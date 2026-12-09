@@ -76,6 +76,15 @@ public class AnomalyRepository {
         return null;
     }
 
+    public Anomaly findActive(String equipmentId, String thresholdId) {
+        for (Anomaly anomaly : anomalys) {
+            if (anomaly.isActive() && anomaly.isSameProblem(equipmentId, thresholdId)) {
+                return anomaly;
+            }
+        }
+        return null;
+    }
+
     public String nextId() {
         return "AN-" + (anomalys.size() + 1);
     }

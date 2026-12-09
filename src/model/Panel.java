@@ -11,8 +11,11 @@ public class Panel extends Equipment {
     private double efficiency;
     private double tilt;
 
-    public Panel(String id, String installationId, boolean status, String lastMaintenanceDate,double ratedPowerW, String type, double voltageVmp, double currentImp, double openCircuitVoltage, double shortCircuitCurrent, double efficiency, double tilt) {
-         super(id, installationId, status, lastMaintenanceDate);
+    public Panel(String id, String name, String installationId, boolean status,
+                 String lastMaintenanceDate, double ratedPowerW, String type,
+                 double voltageVmp, double currentImp, double openCircuitVoltage,
+                 double shortCircuitCurrent, double efficiency, double tilt) {
+         super(id, name, installationId, status, lastMaintenanceDate);
         this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
         this.type = DomainValidation.requireText(type, "Panel Type");
         this.voltageVmp = DomainValidation.requirePositive(voltageVmp, "Voltage Vmp");
@@ -21,6 +24,15 @@ public class Panel extends Equipment {
         this.shortCircuitCurrent = DomainValidation.requirePositive(shortCircuitCurrent, "Short Circuit Current");
         this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
         this.tilt = DomainValidation.requireInRange(tilt, 0, 90, "Tilt");
+    }
+
+    public Panel(String id, String installationId, boolean status, String lastMaintenanceDate,
+                double ratedPowerW, String type, double voltageVmp, double currentImp,
+                double openCircuitVoltage, double shortCircuitCurrent,
+                double efficiency, double tilt) {
+        this(id, id, installationId, status, lastMaintenanceDate, ratedPowerW, type,
+               voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent,
+               efficiency, tilt);
     }
 
     public double getRatedPowerW() {

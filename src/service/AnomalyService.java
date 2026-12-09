@@ -48,7 +48,7 @@ public class AnomalyService {
             return "";
         }
 
-        if (anomalyRepository.findActive(equipment.getId()) != null) {
+        if (anomalyRepository.findActive(equipment.getId(), threshold.getId()) != null) {
             return "Threshold breached, but an anomaly is already active: no duplicate.";
         }
 
