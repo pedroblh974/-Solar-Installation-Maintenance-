@@ -1,6 +1,7 @@
 package model;
 
 public class Panel extends Equipment {
+
     private double ratedPowerW;
     private String type;
     private double voltageVmp;
@@ -10,83 +11,95 @@ public class Panel extends Equipment {
     private double efficiency;
     private double tilt;
 
-    public Panel(String id, String name, String model, String installationId, boolean status, String lastMaintenanceDate, double ratedPowerW, String type, double voltageVmp, double currentImp, double openCircuitVoltage, double shortCircuitCurrent, double efficiency, double tilt) {
-        super(id, name, model, installationId, status, lastMaintenanceDate);
-        this.ratedPowerW = ratedPowerW;
-        this.type = type;
-        this.voltageVmp = voltageVmp;
-        this.currentImp = currentImp;
-        this.openCircuitVoltage = openCircuitVoltage;
-        this.shortCircuitCurrent = shortCircuitCurrent;
-        this.efficiency = efficiency;
-        this.tilt = tilt;
+
+    public Panel(String id, String name, String model,String installationId, boolean status, String lastMaintenanceDate,double ratedPowerW, String type, double voltageVmp, double currentImp, double openCircuitVoltage, double shortCircuitCurrent, double efficiency, double tilt) {
+         super(id, name, model, installationId, status, lastMaintenanceDate);
+        this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
+        this.type = DomainValidation.requireText(type, "Panel Type");
+        this.voltageVmp = DomainValidation.requirePositive(voltageVmp, "Voltage Vmp");
+        this.currentImp = DomainValidation.requirePositive(currentImp, "Current Imp");
+        this.openCircuitVoltage = DomainValidation.requirePositive(openCircuitVoltage, "Open Circuit Voltage");
+        this.shortCircuitCurrent = DomainValidation.requirePositive(shortCircuitCurrent, "Short Circuit Current");
+        this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
+        this.tilt = DomainValidation.requireInRange(tilt, 0, 90, "Tilt");
     }
+
     public double getRatedPowerW() {
         return ratedPowerW;
     }
+
     public void setRatedPowerW(double ratedPowerW) {
-        this.ratedPowerW = ratedPowerW;
+        this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
     }
 
     public String getType() {
         return type;
     }
+
     public void setType(String type) {
-        this.type = type;
+        this.type = DomainValidation.requireText(type, "Panel Type");
     }
 
     public double getVoltageVmp() {
         return voltageVmp;
     }
+
     public void setVoltageVmp(double voltageVmp) {
-        this.voltageVmp = voltageVmp;
+        this.voltageVmp = DomainValidation.requirePositive(voltageVmp, "Voltage Vmp");
     }
 
     public double getCurrentImp() {
         return currentImp;
     }
+
     public void setCurrentImp(double currentImp) {
-        this.currentImp = currentImp;
+        this.currentImp = DomainValidation.requirePositive(currentImp, "Current Imp");
     }
 
     public double getOpenCircuitVoltage() {
         return openCircuitVoltage;
     }
+
     public void setOpenCircuitVoltage(double openCircuitVoltage) {
-        this.openCircuitVoltage = openCircuitVoltage;
+        this.openCircuitVoltage = DomainValidation.requirePositive(openCircuitVoltage, "Open Circuit Voltage");
     }
 
     public double getShortCircuitCurrent() {
         return shortCircuitCurrent;
     }
+
     public void setShortCircuitCurrent(double shortCircuitCurrent) {
-        this.shortCircuitCurrent = shortCircuitCurrent;
+        this.shortCircuitCurrent = DomainValidation.requirePositive(shortCircuitCurrent, "Short Circuit Current");
     }
 
     public double getEfficiency() {
         return efficiency;
     }
+
     public void setEfficiency(double efficiency) {
-        this.efficiency = efficiency;
+        this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
     }
 
     public double getTilt() {
         return tilt;
     }
+
     public void setTilt(double tilt) {
-        this.tilt = tilt;
+        this.tilt = DomainValidation.requireInRange(tilt, 0, 90, "Tilt");
     }
 
-    public double calculateMaximumPower(){
+    public double calculateMaximumPower() {
         return voltageVmp * currentImp;
     }
 
-    public boolean isEfficiencyAcceptable(double minimumEfficiency){
+    public boolean isEfficiencyAcceptable(double minimumEfficiency) {
+        DomainValidation.requireInRange( minimumEfficiency, 0, 100, "Minimum Efficiency");
+
         return efficiency >= minimumEfficiency;
     }
 
-    public boolean isVoltageCompatible(double maxVoltage){
+    public boolean isVoltageCompatible(double maxVoltage) {
+        DomainValidation.requirePositive( maxVoltage, "Maximum Voltage");
         return openCircuitVoltage <= maxVoltage;
     }
-    
-} 
+}

@@ -1,3 +1,4 @@
+
 package model;
 
 public abstract class Equipment implements Identifiable {
@@ -9,13 +10,14 @@ public abstract class Equipment implements Identifiable {
     protected boolean status;
     protected String lastMaintenanceDate;
 
-    public Equipment(String id, String name, String model, String installationId, boolean status, String lastMaintenanceDate) {
-        this.id = DomainValidation.requireText(id, "Equipment ID");
-        this.name = name;
-        this.model = model;
-        this.installationId = installationId;
+    public Equipment(String id, String name, String model, String installationId,
+                     boolean status, String lastMaintenanceDate) {
+        this.id = DomainValidation.requireEquipmentId(id);
+        this.name = DomainValidation.requireText(name, "Name");
+        this.model = DomainValidation.requireText(model, "Model");
+        this.installationId = DomainValidation.requireInstallationId(installationId);
         this.status = status;
-        this.lastMaintenanceDate = lastMaintenanceDate;
+        this.lastMaintenanceDate = DomainValidation.requireDate(lastMaintenanceDate, "Last Maintenance Date");
     }
 
     @Override
@@ -27,8 +29,16 @@ public abstract class Equipment implements Identifiable {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = DomainValidation.requireText(name, "Name");
+    }
+
     public String getModel() {
         return model;
+    }
+
+    public void setModel(String model) {
+        this.model = DomainValidation.requireText(model, "Model");
     }
 
     public String getInstallationId() {
@@ -48,6 +58,6 @@ public abstract class Equipment implements Identifiable {
     }
 
     public void setLastMaintenanceDate(String lastMaintenanceDate) {
-        this.lastMaintenanceDate = lastMaintenanceDate;
+        this.lastMaintenanceDate = DomainValidation.requireDate(lastMaintenanceDate, "Last Maintenance Date");
     }
 }

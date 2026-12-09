@@ -1,5 +1,4 @@
 package service;
-
 import java.util.ArrayList;
 import model.Battery;
 import model.Equipment;
@@ -31,19 +30,15 @@ public class EquipmentService {
         repository.removeEquipmentById(id);
     }
 
-    public void EquipmentStatus(String id, boolean status) {
-        Equipment equipment = repository.getEquipmentById(id);
-        if (equipment != null) {
-            equipment.setStatus(status);
-        }
-    }
+   public void equipmentStatus(String id, boolean status) {
+    Equipment equipment = repository.getEquipmentById(id);
+    equipment.setStatus(status);
+}
 
-    public void LastMaintenanceDate(String id, String lastMaintenanceDate) {
-        Equipment equipment = repository.getEquipmentById(id);
-        if (equipment != null) {
-            equipment.setLastMaintenanceDate(lastMaintenanceDate);
-        }
-    }
+   public void lastMaintenanceDate(String id, String lastMaintenanceDate) {
+    Equipment equipment = repository.getEquipmentById(id);
+    equipment.setLastMaintenanceDate(lastMaintenanceDate);
+}
 
     public double calculateUsableCapacity(String id) {
         Equipment equipment = repository.getEquipmentById(id);
@@ -90,7 +85,32 @@ public class EquipmentService {
         return 0;
     }
 
+<<<<<<< HEAD
     public double calculateMaximumPower(String id) {
+=======
+
+    public double getBatteryTemperature(String id) {
+        Equipment equipment = repository.getEquipmentById(id);
+
+      if (equipment instanceof Battery) {
+        Battery battery = (Battery) equipment;
+        return battery.getTemperature();
+    }
+
+    return 0.0;
+}
+
+    public void updateBatteryTemperature(String id, double temperature) {
+        Equipment equipment = repository.getEquipmentById(id);
+
+    if (equipment instanceof Battery) {
+        Battery battery = (Battery) equipment;
+        battery.setTemperature(temperature);
+     }
+   }
+
+    public double calculateMaximumPower(String id){
+>>>>>>> 617b91287e910d6050b863df0240efe6b50219f2
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;

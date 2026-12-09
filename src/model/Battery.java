@@ -1,6 +1,7 @@
 package model;
 
 public class Battery extends Equipment {
+
     private double capacity;
     private double normalVoltage;
     private double maxChargeCurrent;
@@ -8,80 +9,108 @@ public class Battery extends Equipment {
     private double depthOfDischarge;
     private int cycleCount;
     private int maxCycleCount;
-    private double stateOfHealth;   
+    private double stateOfHealth;
+    private double temperature;
 
-    public Battery(String id, String name, String model, String installationId,boolean status, String lastMaintenanceDate,double capacity, double normalVoltage,double maxChargeCurrent, double maxDischargeCurrent,double depthOfDischarge, int cycleCount,int maxCycleCount, double stateOfHealth){
+    public Battery(String id, String name, String model, String installationId, boolean status,String lastMaintenanceDate, double capacity, double normalVoltage, double maxChargeCurrent, double maxDischargeCurrent,double depthOfDischarge, int cycleCount,int maxCycleCount, double stateOfHealth, double temperature) {
+
         super(id, name, model, installationId, status, lastMaintenanceDate);
-        this.capacity = capacity;
-        this.normalVoltage = normalVoltage;
-        this.maxChargeCurrent = maxChargeCurrent;
-        this.maxDischargeCurrent = maxDischargeCurrent;
-        this.depthOfDischarge = depthOfDischarge;
-        this.cycleCount = cycleCount;
-        this.maxCycleCount = maxCycleCount;
-        this.stateOfHealth = stateOfHealth;
+
+        this.capacity = DomainValidation.requirePositive(capacity, "Capacity");
+        this.normalVoltage = DomainValidation.requirePositive( normalVoltage, "Normal Voltage");
+        this.maxChargeCurrent = DomainValidation.requirePositive( maxChargeCurrent, "Max Charge Current");
+        this.maxDischargeCurrent = DomainValidation.requirePositive( maxDischargeCurrent, "Max Discharge Current");
+        this.depthOfDischarge = DomainValidation.requireInRange( depthOfDischarge, 0, 100, "Depth of Discharge");
+        this.maxCycleCount = (int) DomainValidation.requireInRange( maxCycleCount, 1, Integer.MAX_VALUE, "Max Cycle Count");
+        this.cycleCount = (int) DomainValidation.requireInRange(cycleCount, 0, this.maxCycleCount, "Cycle Count");
+        this.stateOfHealth = DomainValidation.requireInRange(stateOfHealth, 0, 100, "State of Health");
+        this.temperature = DomainValidation.requireInRange(temperature, -50, 100, "Temperature");
     }
 
-        public double getCapacity() {
+    public double getCapacity() {
         return capacity;
     }
+
     public void setCapacity(double capacity) {
-        this.capacity = capacity;
+        this.capacity = DomainValidation.requirePositive(
+                capacity, "Capacity");
     }
 
     public double getNormalVoltage() {
         return normalVoltage;
     }
+
     public void setNormalVoltage(double normalVoltage) {
-        this.normalVoltage = normalVoltage;
+        this.normalVoltage = DomainValidation.requirePositive(
+                normalVoltage, "Normal Voltage");
     }
 
     public double getMaxChargeCurrent() {
         return maxChargeCurrent;
     }
+
     public void setMaxChargeCurrent(double maxChargeCurrent) {
-        this.maxChargeCurrent = maxChargeCurrent;
+        this.maxChargeCurrent = DomainValidation.requirePositive(
+                maxChargeCurrent, "Max Charge Current");
     }
 
     public double getMaxDischargeCurrent() {
         return maxDischargeCurrent;
     }
+
     public void setMaxDischargeCurrent(double maxDischargeCurrent) {
-        this.maxDischargeCurrent = maxDischargeCurrent;
+        this.maxDischargeCurrent = DomainValidation.requirePositive(maxDischargeCurrent, "Max Discharge Current");
     }
 
     public double getDepthOfDischarge() {
         return depthOfDischarge;
     }
+
     public void setDepthOfDischarge(double depthOfDischarge) {
-        this.depthOfDischarge = depthOfDischarge;
+        this.depthOfDischarge = DomainValidation.requireInRange( depthOfDischarge, 0, 100, "Depth of Discharge");
     }
 
     public int getCycleCount() {
         return cycleCount;
     }
+
     public void setCycleCount(int cycleCount) {
-        this.cycleCount = cycleCount;
+        this.cycleCount = (int) DomainValidation.requireInRange(cycleCount, 0, maxCycleCount, "Cycle Count");
     }
 
     public int getMaxCycleCount() {
         return maxCycleCount;
     }
+
     public void setMaxCycleCount(int maxCycleCount) {
+        DomainValidation.requireInRange(maxCycleCount, 1, Integer.MAX_VALUE, "Max Cycle Count");
+if (maxCycleCount < cycleCount) {
+            throw new IllegalArgumentException("Max Cycle Count cannot be less than Cycle Count");
+        }
+
         this.maxCycleCount = maxCycleCount;
     }
 
     public double getStateOfHealth() {
         return stateOfHealth;
     }
+
     public void setStateOfHealth(double stateOfHealth) {
-        this.stateOfHealth = stateOfHealth;
+        this.stateOfHealth = DomainValidation.requireInRange( stateOfHealth, 0, 100, "State of Health");
     }
-    
-    public double calculateUsedCapacity() {
-        return capacity*(depthOfDischarge/100);
+
+    public double getTemperature() {
+        return temperature;
     }
-    
+
+    public void setTemperature(double temperature) {
+        this.temperature = DomainValidation.requireInRange(temperature, -50, 100,"Temperature");
+    }
+
+    public double calculateUsableCapacity() {
+        return capacity * (depthOfDischarge / 100);
+    }
+
     public double calculateMaxChargePower() {
         return normalVoltage * maxChargeCurrent;
     }
@@ -95,9 +124,6 @@ public class Battery extends Equipment {
     }
 
     public int calculateRemainingCycles() {
-        if (cycleCount >= maxCycleCount) {
-            return 0;
-        }
         return maxCycleCount - cycleCount;
     }
 }

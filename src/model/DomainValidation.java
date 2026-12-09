@@ -1,5 +1,4 @@
 package model;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -60,11 +59,25 @@ public final class DomainValidation {
         return value;
     }
 
-    public static boolean isValidInstallationId(String id) {
-        return id != null && id.matches("INS-[A-Za-z0-9-]{3,24}");
-    }
-
-    public static boolean isValidEquipmentId(String id) {
+   public static boolean isValidEquipmentId(String id) {
         return id != null && id.matches("EQ-[A-Za-z0-9-]{3,24}");
     }
+
+    public static boolean isValidInstallationId(String id) {
+        return id != null && id.matches("INST-[A-Za-z0-9-]{3,24}");
+    }
+
+    public static String requireInstallationId(String id) {
+        if (!isValidInstallationId(id)) {
+            throw new IllegalArgumentException("Invalid Installation ID");
+        }
+        return id;
+    }
+
+    public static String requireEquipmentId(String id) {
+        if (!isValidEquipmentId(id)) {
+            throw new IllegalArgumentException("Invalid Equipment ID");
+        }
+        return id;
+    }    
 }
