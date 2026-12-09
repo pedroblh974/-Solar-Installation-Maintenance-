@@ -44,7 +44,7 @@ public class EquipmentService {
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Battery) {
             Battery battery = (Battery) equipment;
-            return battery.calculateUsedCapacity();
+            return battery.calculateUsableCapacity();
         }
         return 0.0;
     }

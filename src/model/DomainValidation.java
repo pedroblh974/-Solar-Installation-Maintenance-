@@ -79,5 +79,13 @@ public final class DomainValidation {
             throw new IllegalArgumentException("Invalid Equipment ID");
         }
         return id;
-    }    
+    }   
+
+     public static int requireValidPhases(int phases) {
+    if (phases != 1 && phases != 3) {
+        throw new IllegalArgumentException(
+                "Phases must be 1 or 3");
+    }
+    return phases;
+}
 }
