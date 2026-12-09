@@ -1,4 +1,5 @@
 package service;
+
 import java.util.ArrayList;
 import model.Battery;
 import model.Equipment;
@@ -30,17 +31,17 @@ public class EquipmentService {
         repository.removeEquipmentById(id);
     }
 
-   public void equipmentStatus(String id, boolean status) {
-    Equipment equipment = repository.getEquipmentById(id);
-    equipment.setStatus(status);
-    repository.saveChanges();
-}
+    public void equipmentStatus(String id, boolean status) {
+        Equipment equipment = repository.getEquipmentById(id);
+        equipment.setStatus(status);
+        repository.saveChanges();
+    }
 
-   public void lastMaintenanceDate(String id, String lastMaintenanceDate) {
-    Equipment equipment = repository.getEquipmentById(id);
-    equipment.setLastMaintenanceDate(lastMaintenanceDate);
-    repository.saveChanges();
-}
+    public void lastMaintenanceDate(String id, String lastMaintenanceDate) {
+        Equipment equipment = repository.getEquipmentById(id);
+        equipment.setLastMaintenanceDate(lastMaintenanceDate);
+        repository.saveChanges();
+    }
 
     public double calculateUsableCapacity(String id) {
         Equipment equipment = repository.getEquipmentById(id);
@@ -87,54 +88,34 @@ public class EquipmentService {
         return 0;
     }
 
-<<<<<<< HEAD
-
     public double getBatteryTemperature(String id) {
         Equipment equipment = repository.getEquipmentById(id);
 
-      if (equipment instanceof Battery) {
-        Battery battery = (Battery) equipment;
-        return battery.getTemperature();
-    }
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            return battery.getTemperature();
+        }
 
-    return 0.0;
-}
+        return 0.0;
+    }
 
     public void updateBatteryTemperature(String id, double temperature) {
         Equipment equipment = repository.getEquipmentById(id);
 
-    if (equipment instanceof Battery) {
-        Battery battery = (Battery) equipment;
-        battery.setTemperature(temperature);
-     }
-   }
+        if (equipment instanceof Battery) {
+            Battery battery = (Battery) equipment;
+            battery.setTemperature(temperature);
+        }
+    }
 
-    public double calculateMaximumPower(String id){
-=======
     public double calculateMaximumPower(String id) {
->>>>>>> 1216d25a33c28dc8e46b524f161b62437d3550b2
+
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
             return panel.calculateMaximumPower();
         }
         return 0.0;
-    }
-
-    public double getBatteryTemperature(String id) {
-        Equipment equipment = repository.getEquipmentById(id);
-        if (equipment instanceof Battery battery) {
-            return battery.getTemperature();
-        }
-        return 0.0;
-    }
-
-    public void updateBatteryTemperature(String id, double temperature) {
-        Equipment equipment = repository.getEquipmentById(id);
-        if (equipment instanceof Battery battery) {
-            battery.setTemperature(temperature);
-            repository.saveChanges();
-        }
     }
 
     public boolean isPanelEfficiencyAcceptable(String id, double minimumEfficiency) {
