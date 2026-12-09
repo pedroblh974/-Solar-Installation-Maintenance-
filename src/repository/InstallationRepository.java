@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Installation;
 import storage.FileStorage;
+import exception.DuplicateIdException;
+import exception.UnknownInstallationException;
 
 public class InstallationRepository {
 
@@ -34,6 +36,12 @@ public class InstallationRepository {
     }
 
     public void addInstallation(Installation installation) {
+        for (Installation i : installations) {
+            if (i.getId().equals(installation.getId())) {
+                throw new DuplicateIdException(installation.getId());
+            }
+        }
+
         installations.add(installation);
         try {
             saveChanges();
@@ -49,7 +57,7 @@ public class InstallationRepository {
                 return installation;
             }
         }
-        return null;
+        throw new UnknownInstallationException(id);
     }
 
     public ArrayList<Installation> getAllInstallations() {
@@ -58,15 +66,14 @@ public class InstallationRepository {
 
     public void removeInstallationById(String id) {
         Installation installation = getInstallationById(id);
-        if (installation != null) {
-            int index = installations.indexOf(installation);
-            installations.remove(index);
-            try {
-                saveChanges();
-            } catch (RuntimeException exception) {
-                installations.add(index, installation);
-                throw exception;
-            }
+        int index = installations.indexOf(installation);
+        installations.remove(index);
+
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            installations.add(index, installation);
+            throw exception;
         }
     }
 
@@ -74,7 +81,9 @@ public class InstallationRepository {
         if (storage == null) {
             return;
         }
+
         ArrayList<ArrayList<String>> records = new ArrayList<>();
+
         for (Installation installation : installations) {
             ArrayList<String> fields = new ArrayList<>();
             fields.add(installation.getId());
@@ -84,6 +93,7 @@ public class InstallationRepository {
             fields.add(Boolean.toString(installation.isStatus()));
             records.add(fields);
         }
+
         storage.writeRecords(FILE_NAME, records);
     }
 }

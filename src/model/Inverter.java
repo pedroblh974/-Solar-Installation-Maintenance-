@@ -9,7 +9,6 @@ public class Inverter extends Equipment {
     private double outputVoltage;
     private double efficiency;
     private double frequencyHz;
-    private int phases;
 
 
     public Inverter(String id, String name, String model, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz, int phases) {
@@ -21,7 +20,6 @@ public class Inverter extends Equipment {
         this.outputVoltage = DomainValidation.requirePositive(outputVoltage, "Output Voltage");
         this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
-        this.phases = DomainValidation.requireValidPhases(phases);
     }
 
     public String getType() {
@@ -78,14 +76,6 @@ public class Inverter extends Equipment {
 
     public void setFrequencyHz(double frequencyHz) {
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
-    }
-
-    public int getPhases() {
-        return phases;
-    }
-
-    public void setPhases(int phases) {
-        this.phases = (int) DomainValidation.requireInRange(phases, 1, 3, "Phases");
     }
 
     public double calculateMaxInputPower() {
