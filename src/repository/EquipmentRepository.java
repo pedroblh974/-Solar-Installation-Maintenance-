@@ -215,7 +215,6 @@ public class EquipmentRepository {
                         FileStorage.parseDouble(fields.get(8), "maximum discharge current", location),
                         FileStorage.parseDouble(fields.get(9), "depth of discharge", location),
                         FileStorage.parseInt(fields.get(10), "cycle count", location),
->>>>>>> recover-battery-work
                         FileStorage.parseInt(fields.get(13), "maximum cycle count", location),
                         FileStorage.parseDouble(fields.get(14), "state of health", location),
                         FileStorage.parseDouble(fields.get(15), "temperature", location)
