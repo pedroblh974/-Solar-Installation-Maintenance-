@@ -28,7 +28,7 @@ public class Main {
         InterventionRepository interventionRepo
                 = new InterventionRepository(dataDirectory);
 
-        // Create services
+        
         InstallationService installationService
                 = new InstallationService(installationRepo);
 

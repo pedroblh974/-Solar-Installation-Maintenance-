@@ -1,7 +1,6 @@
 package repository;
 
 import exception.DuplicateIdException;
-import exception.InvalidAnomalyException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Anomaly;
@@ -47,9 +46,6 @@ public class AnomalyRepository {
     }
 
     public void addAnomaly(Anomaly anomaly) {
-        if (anomaly == null) {
-            throw new InvalidAnomalyException("Anomaly cannot be null");
-        }
         if (getAnomalyById(anomaly.getId()) != null) {
             throw new DuplicateIdException(anomaly.getId());
         }
