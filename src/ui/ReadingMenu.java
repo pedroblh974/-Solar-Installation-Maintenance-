@@ -4,6 +4,8 @@ import exception.SolarException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import model.DomainValidation;
 import model.Metric;
 import model.Reading;
 import model.Threshold;
@@ -71,7 +73,7 @@ public class ReadingMenu {
 
     private void addReading() {
         String id = askReadingId();
-        String equipmentId = ask("Equipment id (EQ-...)");            
+        String equipmentId = askEquipmentId();
         Metric metric = askMetric();
         String value = ask("Value (" + metric.getUnit() + ")");
         String dateTime = ask("Date and time (yyyy-MM-ddTHH:mm:ss, empty = now)");
@@ -157,6 +159,22 @@ public class ReadingMenu {
         if (readingService.getAllReadings().stream()
                 .anyMatch(r -> r.getId().equals(id))) {
             System.out.println("Reading id already exists, try again.");
+            continue;
+        }
+        return id;
+    }
+}
+private String askEquipmentId() {
+    while (true) {
+        String id = ask("Equipment id (EQ-...)");
+        if (!DomainValidation.isValidEquipmentId(id)) {
+            System.out.println("Invalid equipment id (expected format EQ-xxx), try again.");
+            continue;
+        }
+        try {
+            readingService.getReadingsByEquipment(id);
+        } catch (SolarException exception) {
+            System.out.println("Equipment not found, try again.");
             continue;
         }
         return id;
