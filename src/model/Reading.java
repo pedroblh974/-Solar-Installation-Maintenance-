@@ -18,7 +18,7 @@ public class Reading implements Identifiable {
 
     public Reading(String id, String equipmentId, Metric metric, double value,
                    Unit unit, String dateTime, String source, String operator) {
-        this.id = DomainValidation.requireText(id, "Reading id");
+        this.id = DomainValidation.isValidReadingId(id) ? id : DomainValidation.requireText(id, "Id");
         this.equipmentId = requireEquipmentId(equipmentId);
         this.metric = requireMetric(metric);
         this.value = DomainValidation.requireInRange(

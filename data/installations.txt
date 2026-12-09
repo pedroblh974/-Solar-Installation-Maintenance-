@@ -1,0 +1,1 @@
+INS-DEMO-1|Site Alpha|50.0|Oran|true

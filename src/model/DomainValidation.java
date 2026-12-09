@@ -63,8 +63,12 @@ public final class DomainValidation {
         return id != null && id.matches("EQ-[A-Za-z0-9-]{3,24}");
     }
 
+    public static boolean isValidReadingId(String id) {
+        return id != null && id.matches("RD-[A-Za-z0-9-]{3,24}");
+    }
+
     public static boolean isValidInstallationId(String id) {
-        return id != null && id.matches("INST-[A-Za-z0-9-]{3,24}");
+        return id != null && id.matches("INS-[A-Za-z0-9-]{3,24}");
     }
 
     public static String requireInstallationId(String id) {
