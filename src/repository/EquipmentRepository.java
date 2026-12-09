@@ -119,41 +119,41 @@ public class EquipmentRepository {
         fields.add(Boolean.toString(equipment.isStatus()));
         fields.add(equipment.getLastMaintenanceDate());
 
-        if (equipment instanceof Inverter inverter) {
-            fields.add("INVERTER");
-            fields.add(inverter.getType());
-            fields.add(Double.toString(inverter.getRatedPowerKw()));
-            fields.add(Double.toString(inverter.getMaxInputVoltage()));
-            fields.add(Double.toString(inverter.getMaxInputCurrent()));
-            fields.add(Double.toString(inverter.getOutputVoltage()));
-            fields.add(Double.toString(inverter.getEfficiency()));
-            fields.add(Double.toString(inverter.getFrequencyHz()));
-
-        } else if (equipment instanceof Panel panel) {
-            fields.add("PANEL");
-            fields.add(Double.toString(panel.getRatedPowerW()));
-            fields.add(panel.getType());
-            fields.add(Double.toString(panel.getVoltageVmp()));
-            fields.add(Double.toString(panel.getCurrentImp()));
-            fields.add(Double.toString(panel.getOpenCircuitVoltage()));
-            fields.add(Double.toString(panel.getShortCircuitCurrent()));
-            fields.add(Double.toString(panel.getEfficiency()));
-            fields.add(Double.toString(panel.getTilt()));
-
-        } else if (equipment instanceof Battery battery) {
-            fields.add("BATTERY");
-            fields.add(Double.toString(battery.getCapacity()));
-            fields.add(Double.toString(battery.getNormalVoltage()));
-            fields.add(Double.toString(battery.getMaxChargeCurrent()));
-            fields.add(Double.toString(battery.getMaxDischargeCurrent()));
-            fields.add(Double.toString(battery.getDepthOfDischarge()));
-            fields.add(Integer.toString(battery.getCycleCount()));
-            fields.add(Integer.toString(battery.getMaxCycleCount()));
-            fields.add(Double.toString(battery.getStateOfHealth()));
-            fields.add(Double.toString(battery.getTemperature()));
-
-        } else {
-            throw new IllegalArgumentException(
+        switch (equipment) {
+            case Inverter inverter -> {
+                fields.add("INVERTER");
+                fields.add(inverter.getType());
+                fields.add(Double.toString(inverter.getRatedPowerKw()));
+                fields.add(Double.toString(inverter.getMaxInputVoltage()));
+                fields.add(Double.toString(inverter.getMaxInputCurrent()));
+                fields.add(Double.toString(inverter.getOutputVoltage()));
+                fields.add(Double.toString(inverter.getEfficiency()));
+                fields.add(Double.toString(inverter.getFrequencyHz()));
+            }
+            case Panel panel -> {
+                fields.add("PANEL");
+                fields.add(Double.toString(panel.getRatedPowerW()));
+                fields.add(panel.getType());
+                fields.add(Double.toString(panel.getVoltageVmp()));
+                fields.add(Double.toString(panel.getCurrentImp()));
+                fields.add(Double.toString(panel.getOpenCircuitVoltage()));
+                fields.add(Double.toString(panel.getShortCircuitCurrent()));
+                fields.add(Double.toString(panel.getEfficiency()));
+                fields.add(Double.toString(panel.getTilt()));
+            }
+            case Battery battery -> {
+                fields.add("BATTERY");
+                fields.add(Double.toString(battery.getCapacity()));
+                fields.add(Double.toString(battery.getNormalVoltage()));
+                fields.add(Double.toString(battery.getMaxChargeCurrent()));
+                fields.add(Double.toString(battery.getMaxDischargeCurrent()));
+                fields.add(Double.toString(battery.getDepthOfDischarge()));
+                fields.add(Integer.toString(battery.getCycleCount()));
+                fields.add(Integer.toString(battery.getMaxCycleCount()));
+                fields.add(Double.toString(battery.getStateOfHealth()));
+                fields.add(Double.toString(battery.getTemperature()));
+            }
+            case null, default -> throw new IllegalArgumentException(
                     "Unsupported equipment class: "
                     + equipment.getClass().getName());
         }
@@ -174,18 +174,14 @@ public class EquipmentRepository {
             case "INVERTER" -> {
                 FileStorage.requireFieldCount(fields, 15, location);
 
-                yield new Inverter(
-
-                        id, installationId, status, lastMaintenanceDate,
+                yield new Inverter(  id, installationId, status, lastMaintenanceDate,
                         fields.get(5),
                         FileStorage.parseDouble(fields.get(6), "rated power", location),
                         FileStorage.parseDouble(fields.get(7), "maximum input voltage", location),
                         FileStorage.parseDouble(fields.get(8), "maximum input current", location),
                         FileStorage.parseDouble(fields.get(9), "output voltage", location),
                         FileStorage.parseDouble(fields.get(10), "efficiency", location),
-                        FileStorage.parseDouble(fields.get(11), "frequency", location),
-                        FileStorage.parseInt(fields.get(12), "phases", location)
->>>>>>> recover-battery-work
+                        FileStorage.parseDouble(fields.get(11), "frequency", location)
                 );
             }
 
@@ -193,7 +189,7 @@ public class EquipmentRepository {
                 FileStorage.requireFieldCount(fields, 15, location);
 
                 yield new Panel(
-                        id, name, installationId , status, lastMaintenanceDate,
+                        id, installationId , status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(7), "rated power", location),
                         fields.get(8),
                         FileStorage.parseDouble(fields.get(9), "voltage at maximum power", location),
@@ -208,7 +204,7 @@ public class EquipmentRepository {
             case "BATTERY" -> {
                 FileStorage.requireFieldCount(fields, 16, location);
 
-                yield new Battery(id, name, model, installationId, status, lastMaintenanceDate,
+                yield new Battery(id,  installationId, status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(5), "capacity", location),
                         FileStorage.parseDouble(fields.get(6), "normal voltage", location),
                         FileStorage.parseDouble(fields.get(7), "maximum charge current", location),

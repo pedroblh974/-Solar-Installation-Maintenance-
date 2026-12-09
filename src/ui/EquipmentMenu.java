@@ -67,19 +67,18 @@ public class EquipmentMenu {
 
     private void addEquipment() {
         String id = askEquipmentId();
-        String name = ask("Equipment name");
         String installationId = ask("Installation id");
         boolean status = askBoolean("Equipment status (true/false)");
         String lastMaintenanceDate = ask("Last maintenance date");
 
         Equipment equipment = askEquipmentType(
-                id, name, installationId, status, lastMaintenanceDate);
+                id, installationId, status, lastMaintenanceDate);
 
         equipmentService.addEquipment(equipment);
         System.out.println("Equipment saved: " + equipment.getId());
     }
 
-    private Equipment askEquipmentType(String id, String name, String installationId,
+    private Equipment askEquipmentType(String id, String installationId,
                                        boolean status, String lastMaintenanceDate) {
         while (true) {
             System.out.println("Equipment types:");
@@ -90,18 +89,18 @@ public class EquipmentMenu {
 
             switch (type) {
                 case "1":
-                    return askBattery(id, name, installationId, status, lastMaintenanceDate);
+                    return askBattery(id, installationId, status, lastMaintenanceDate);
                 case "2":
-                    return askPanel(id, name, installationId, status, lastMaintenanceDate);
+                    return askPanel(id, installationId, status, lastMaintenanceDate);
                 case "3":
-                    return askInverter(id, name, installationId, status, lastMaintenanceDate);
+                    return askInverter(id, installationId, status, lastMaintenanceDate);
                 default:
                     System.out.println("Invalid type, try again.");
             }
         }
     }
 
-    private Battery askBattery(String id, String name, String installationId,
+    private Battery askBattery(String id, String installationId,
                                boolean status, String lastMaintenanceDate) {
         double capacity = askDouble("Capacity");
         double normalVoltage = askDouble("Normal voltage");
@@ -113,12 +112,12 @@ public class EquipmentMenu {
         double stateOfHealth = askDouble("State of health");
         double temperature = askDouble("Temperature");
 
-        return new Battery(id, name, installationId, status, lastMaintenanceDate,
+        return new Battery(id, installationId, status, lastMaintenanceDate,
                 capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent,
                 depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
     }
 
-    private Panel askPanel(String id, String name, String installationId,
+    private Panel askPanel(String id, String installationId,
                            boolean status, String lastMaintenanceDate) {
         double ratedPowerW = askDouble("Rated power (W)");
         String panelType = ask("Panel type");
@@ -129,12 +128,12 @@ public class EquipmentMenu {
         double efficiency = askDouble("Efficiency");
         double tilt = askDouble("Tilt");
 
-        return new Panel(id, name, installationId, status, lastMaintenanceDate,
+        return new Panel(id, installationId, status, lastMaintenanceDate,
                 ratedPowerW, panelType, voltageVmp, currentImp,
                 openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
     }
 
-    private Inverter askInverter(String id, String name, String installationId,
+    private Inverter askInverter(String id, String installationId,
                                  boolean status, String lastMaintenanceDate) {
         String inverterType = ask("Inverter type");
         double ratedPowerKw = askDouble("Rated power (kW)");
@@ -144,9 +143,7 @@ public class EquipmentMenu {
         double efficiency = askDouble("Efficiency");
         double frequencyHz = askDouble("Frequency (Hz)");
 
-        return new Inverter(id, name, installationId, status, lastMaintenanceDate,
-                inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent,
-                outputVoltage, efficiency, frequencyHz);
+        return new Inverter(id, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent,outputVoltage, efficiency, frequencyHz);
     }
 
     private void findEquipmentById() {
@@ -180,9 +177,7 @@ public class EquipmentMenu {
     }
 
     private String describe(Equipment equipment) {
-        return equipment.getId() + ": " + equipment.getName()
-                + ", Status: " + equipment.isStatus()
-                + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate();
+        return equipment.getId() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate();
     }
 
     // ---------- Input helpers ----------
