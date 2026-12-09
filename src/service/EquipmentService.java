@@ -109,7 +109,6 @@ public class EquipmentService {
     }
 
     public double calculateMaximumPower(String id) {
-
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
