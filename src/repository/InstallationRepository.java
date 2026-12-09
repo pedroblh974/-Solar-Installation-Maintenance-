@@ -1,36 +1,89 @@
 package repository;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Installation;
+import storage.FileStorage;
 
 public class InstallationRepository {
-        private ArrayList<Installation> installations;
-    
-        public InstallationRepository() {
-            this.installations = new ArrayList<>();
-        }
-    
-        public void addInstallation(Installation installation) {
-            installations.add(installation);
-        }
-    
-        public Installation getInstallationById(String id) {
-            for (Installation installation : installations) {
-                if (installation.getId().equals(id)) {
-                    return installation;
-                }
-            }
-            return null;
-        }
-    
-        public ArrayList<Installation> getAllInstallations() {
-            return installations;
-        }
-    
-        public void removeInstallationById(String id) {
-           Installation installation = getInstallationById(id);
-            if (installation != null) {
-                installations.remove(installation);
+
+    private static final String FILE_NAME = "installations.txt";
+    private final ArrayList<Installation> installations = new ArrayList<>();
+    private final FileStorage storage;
+
+    public InstallationRepository() {
+        storage = null;
+    }
+
+    public InstallationRepository(Path dataDirectory) {
+        storage = new FileStorage(dataDirectory);
+        for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
+            FileStorage.requireFieldCount(fields, 5, FILE_NAME);
+            try {
+                Installation installation = new Installation(fields.get(0), fields.get(1),
+                        FileStorage.parseDouble(fields.get(2), "capacity", FILE_NAME),
+                        fields.get(3));
+                installation.setStatus(
+                        FileStorage.parseBoolean(fields.get(4), "status", FILE_NAME));
+                installations.add(installation);
+            } catch (IllegalArgumentException exception) {
+                throw new IllegalStateException(
+                        "Invalid installation record in " + FILE_NAME, exception);
             }
         }
     }
+
+    public void addInstallation(Installation installation) {
+        installations.add(installation);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            installations.remove(installation);
+            throw exception;
+        }
+    }
+
+    public Installation getInstallationById(String id) {
+        for (Installation installation : installations) {
+            if (installation.getId().equals(id)) {
+                return installation;
+            }
+        }
+        return null;
+    }
+
+    public ArrayList<Installation> getAllInstallations() {
+        return installations;
+    }
+
+    public void removeInstallationById(String id) {
+        Installation installation = getInstallationById(id);
+        if (installation != null) {
+            int index = installations.indexOf(installation);
+            installations.remove(index);
+            try {
+                saveChanges();
+            } catch (RuntimeException exception) {
+                installations.add(index, installation);
+                throw exception;
+            }
+        }
+    }
+
+    public void saveChanges() {
+        if (storage == null) {
+            return;
+        }
+        ArrayList<ArrayList<String>> records = new ArrayList<>();
+        for (Installation installation : installations) {
+            ArrayList<String> fields = new ArrayList<>();
+            fields.add(installation.getId());
+            fields.add(installation.getName());
+            fields.add(Double.toString(installation.getCapacity()));
+            fields.add(installation.getLocation());
+            fields.add(Boolean.toString(installation.isStatus()));
+            records.add(fields);
+        }
+        storage.writeRecords(FILE_NAME, records);
+    }
+}

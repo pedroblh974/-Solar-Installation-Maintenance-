@@ -105,6 +105,7 @@ public class MaintenanceMenu {
         String endDate = scanner.nextLine().trim();
 
         intervention.setReport(type, description, parts, cost, endDate);
+        maintenanceService.saveChanges();
         System.out.println("Report saved.");
     }
 

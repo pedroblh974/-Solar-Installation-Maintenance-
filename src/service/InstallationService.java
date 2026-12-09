@@ -42,6 +42,7 @@ public void activateInstallation(String id) {
         Installation installation = repository.getInstallationById(id);
         if (installation != null) {
             installation.activateInstallation();
+            repository.saveChanges();
             System.out.println("Installation activated.");
         } else {
             System.out.println("Installation not found.");
@@ -52,6 +53,7 @@ public void activateInstallation(String id) {
         Installation installation = repository.getInstallationById(id);
         if (installation != null) {
             installation.desactivateInstallation();
+            repository.saveChanges();
             System.out.println("Installation desactivated.");
         } else {
             System.out.println("Installation not found.");

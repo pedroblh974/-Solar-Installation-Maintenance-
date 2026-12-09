@@ -1,18 +1,46 @@
 package repository;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Metric;
 import model.Threshold;
+import storage.FileStorage;
 
 public class ThresholdRepository {
-    private ArrayList<Threshold> thresholds;
+
+    private static final String FILE_NAME = "thresholds.txt";
+    private final ArrayList<Threshold> thresholds = new ArrayList<>();
+    private final FileStorage storage;
 
     public ThresholdRepository() {
-        this.thresholds = new ArrayList<>();
+        storage = null;
+    }
+
+    public ThresholdRepository(Path dataDirectory) {
+        storage = new FileStorage(dataDirectory);
+        for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
+            FileStorage.requireFieldCount(fields, 6, FILE_NAME);
+            try {
+                thresholds.add(new Threshold(fields.get(0), fields.get(1),
+                        Metric.valueOf(fields.get(2)),
+                        FileStorage.parseDouble(fields.get(3), "minimum threshold", FILE_NAME),
+                        FileStorage.parseDouble(fields.get(4), "maximum threshold", FILE_NAME),
+                        "", FileStorage.parseBoolean(fields.get(5), "active status", FILE_NAME)));
+            } catch (IllegalArgumentException exception) {
+                throw new IllegalStateException("Invalid threshold record in " + FILE_NAME,
+                        exception);
+            }
+        }
     }
 
     public void addThreshold(Threshold threshold) {
         thresholds.add(threshold);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            thresholds.remove(threshold);
+            throw exception;
+        }
     }
 
     public Threshold getThresholdById(String id) {
@@ -61,7 +89,32 @@ public class ThresholdRepository {
     public void removeThresholdById(String id) {
         Threshold threshold = getThresholdById(id);
         if (threshold != null) {
-            thresholds.remove(threshold);
+            int index = thresholds.indexOf(threshold);
+            thresholds.remove(index);
+            try {
+                saveChanges();
+            } catch (RuntimeException exception) {
+                thresholds.add(index, threshold);
+                throw exception;
+            }
         }
+    }
+
+    public void saveChanges() {
+        if (storage == null) {
+            return;
+        }
+        ArrayList<ArrayList<String>> records = new ArrayList<>();
+        for (Threshold threshold : thresholds) {
+            ArrayList<String> fields = new ArrayList<>();
+            fields.add(threshold.getId());
+            fields.add(threshold.getEquipmentId());
+            fields.add(threshold.getMetric().name());
+            fields.add(Double.toString(threshold.getMinValue()));
+            fields.add(Double.toString(threshold.getMaxValue()));
+            fields.add(Boolean.toString(threshold.isActive()));
+            records.add(fields);
+        }
+        storage.writeRecords(FILE_NAME, records);
     }
 }

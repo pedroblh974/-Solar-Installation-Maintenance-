@@ -40,4 +40,8 @@ public class MaintenanceService {
         getInterventionById(id);
         interventionRepository.removeInterventionById(id);
     }
+
+    public void saveChanges() {
+        interventionRepository.saveChanges();
+    }
 }

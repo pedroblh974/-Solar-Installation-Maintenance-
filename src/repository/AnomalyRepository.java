@@ -2,15 +2,48 @@ package repository;
 
 import exception.DuplicateIdException;
 import exception.InvalidAnomalyException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Anomaly;
+import model.DomainValidation;
+import storage.FileStorage;
 
 public class AnomalyRepository {
 
-    private ArrayList<Anomaly> anomalys;
+    private static final String FILE_NAME = "anomalies.txt";
+    private final ArrayList<Anomaly> anomalys = new ArrayList<>();
+    private final FileStorage storage;
 
     public AnomalyRepository() {
-        this.anomalys = new ArrayList<>();
+        storage = null;
+    }
+
+    public AnomalyRepository(Path dataDirectory) {
+        storage = new FileStorage(dataDirectory);
+        for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
+            FileStorage.requireFieldCount(fields, 8, FILE_NAME);
+            try {
+                Anomaly anomaly = new Anomaly(fields.get(0), fields.get(1), fields.get(2),
+                        fields.get(3), fields.get(4), fields.get(5));
+                if (Anomaly.status_closed.equals(fields.get(7))) {
+                    anomaly.setClosureDate(
+                            DomainValidation.requireDate(fields.get(6), "closure date"));
+                    anomaly.setStatus(Anomaly.status_closed);
+                } else if (Anomaly.status_active.equals(fields.get(7))) {
+                    if (!fields.get(6).isEmpty()) {
+                        throw new IllegalArgumentException(
+                                "Active anomaly has a closure date");
+                    }
+                } else {
+                    throw new IllegalArgumentException(
+                            "Invalid anomaly status: " + fields.get(7));
+                }
+                anomalys.add(anomaly);
+            } catch (IllegalArgumentException exception) {
+                throw new IllegalStateException("Invalid anomaly record in " + FILE_NAME,
+                        exception);
+            }
+        }
     }
 
     public void addAnomaly(Anomaly anomaly) {
@@ -21,6 +54,12 @@ public class AnomalyRepository {
             throw new DuplicateIdException(anomaly.getId());
         }
         anomalys.add(anomaly);
+        try {
+            saveChanges();
+        } catch (RuntimeException exception) {
+            anomalys.remove(anomaly);
+            throw exception;
+        }
     }
 
     public Anomaly getAnomalyById(String id) {
@@ -33,9 +72,9 @@ public class AnomalyRepository {
     }
 
     public Anomaly findActive(String equipmentId) {
-        for (Anomaly a : anomalys) {
-            if (a.isActive() && (a.getEquipmentId()).equals(equipmentId)) {
-                return a;
+        for (Anomaly anomaly : anomalys) {
+            if (anomaly.isActive() && anomaly.getEquipmentId().equals(equipmentId)) {
+                return anomaly;
             }
         }
         return null;
@@ -47,9 +86,9 @@ public class AnomalyRepository {
 
     public ArrayList<Anomaly> getActive() {
         ArrayList<Anomaly> active = new ArrayList<>();
-        for (Anomaly a : anomalys) {
-            if (a.isActive()) {
-                active.add(a);
+        for (Anomaly anomaly : anomalys) {
+            if (anomaly.isActive()) {
+                active.add(anomaly);
             }
         }
         return active;
@@ -59,4 +98,23 @@ public class AnomalyRepository {
         return new ArrayList<>(anomalys);
     }
 
+    public void saveChanges() {
+        if (storage == null) {
+            return;
+        }
+        ArrayList<ArrayList<String>> records = new ArrayList<>();
+        for (Anomaly anomaly : anomalys) {
+            ArrayList<String> fields = new ArrayList<>();
+            fields.add(anomaly.getId());
+            fields.add(anomaly.getEquipmentId());
+            fields.add(anomaly.getReadingId());
+            fields.add(anomaly.getThresholdId());
+            fields.add(anomaly.getDescription());
+            fields.add(anomaly.getDetectionDate());
+            fields.add(anomaly.getClosureDate() == null ? "" : anomaly.getClosureDate());
+            fields.add(anomaly.getStatus());
+            records.add(fields);
+        }
+        storage.writeRecords(FILE_NAME, records);
+    }
 }
