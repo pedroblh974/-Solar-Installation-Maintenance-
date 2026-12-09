@@ -12,8 +12,8 @@ public class Panel extends Equipment {
     private double tilt;
 
 
-    public Panel(String id, String name, String model,String installationId, boolean status, String lastMaintenanceDate,double ratedPowerW, String type, double voltageVmp, double currentImp, double openCircuitVoltage, double shortCircuitCurrent, double efficiency, double tilt) {
-         super(id, name, model, installationId, status, lastMaintenanceDate);
+    public Panel(String id, String installationId, boolean status, String lastMaintenanceDate,double ratedPowerW, String type, double voltageVmp, double currentImp, double openCircuitVoltage, double shortCircuitCurrent, double efficiency, double tilt) {
+         super(id, installationId, status, lastMaintenanceDate);
         this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
         this.type = DomainValidation.requireText(type, "Panel Type");
         this.voltageVmp = DomainValidation.requirePositive(voltageVmp, "Voltage Vmp");

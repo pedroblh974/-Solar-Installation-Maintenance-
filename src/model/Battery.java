@@ -12,9 +12,9 @@ public class Battery extends Equipment {
     private double stateOfHealth;
     private double temperature;
 
-    public Battery(String id, String name, String model, String installationId, boolean status,String lastMaintenanceDate, double capacity, double normalVoltage, double maxChargeCurrent, double maxDischargeCurrent,double depthOfDischarge, int cycleCount,int maxCycleCount, double stateOfHealth, double temperature) {
+    public Battery(String id,String installationId, boolean status,String lastMaintenanceDate, double capacity, double normalVoltage, double maxChargeCurrent, double maxDischargeCurrent,double depthOfDischarge, int cycleCount,int maxCycleCount, double stateOfHealth, double temperature) {
 
-        super(id, name, model, installationId, status, lastMaintenanceDate);
+        super(id, installationId, status, lastMaintenanceDate);
 
         this.capacity = DomainValidation.requirePositive(capacity, "Capacity");
         this.normalVoltage = DomainValidation.requirePositive( normalVoltage, "Normal Voltage");
