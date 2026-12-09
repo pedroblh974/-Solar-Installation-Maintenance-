@@ -116,7 +116,6 @@ public class EquipmentRepository {
 
         fields.add(equipment.getId());
         fields.add(equipment.getName());
-        fields.add(equipment.getModel());
         fields.add(equipment.getInstallationId());
         fields.add(Boolean.toString(equipment.isStatus()));
         fields.add(equipment.getLastMaintenanceDate());
@@ -130,7 +129,6 @@ public class EquipmentRepository {
             fields.add(Double.toString(inverter.getOutputVoltage()));
             fields.add(Double.toString(inverter.getEfficiency()));
             fields.add(Double.toString(inverter.getFrequencyHz()));
-            fields.add(Integer.toString(inverter.getPhases()));
 
         } else if (equipment instanceof Panel panel) {
             fields.add("PANEL");
@@ -169,7 +167,6 @@ public class EquipmentRepository {
 
         String id = fields.get(0);
         String name = fields.get(1);
-        String model = fields.get(2);
         String installationId = fields.get(3);
         boolean status = FileStorage.parseBoolean(
                 fields.get(4), "equipment status", location);
@@ -181,16 +178,15 @@ public class EquipmentRepository {
                 FileStorage.requireFieldCount(fields, 15, location);
 
                 yield new Inverter(
-                        id, name, model, installationId,
-                        status, lastMaintenanceDate,
+                        id, name, installationId,status, lastMaintenanceDate,
                         fields.get(7),
                         FileStorage.parseDouble(fields.get(8), "rated power", location),
                         FileStorage.parseDouble(fields.get(9), "maximum input voltage", location),
                         FileStorage.parseDouble(fields.get(10), "maximum input current", location),
                         FileStorage.parseDouble(fields.get(11), "output voltage", location),
                         FileStorage.parseDouble(fields.get(12), "efficiency", location),
-                        FileStorage.parseDouble(fields.get(13), "frequency", location),
-                        FileStorage.parseInt(fields.get(14), "phases", location)
+                        FileStorage.parseDouble(fields.get(13), "frequency", location)
+                        
                 );
             }
 
@@ -198,8 +194,7 @@ public class EquipmentRepository {
                 FileStorage.requireFieldCount(fields, 15, location);
 
                 yield new Panel(
-                        id, name, model, installationId,
-                        status, lastMaintenanceDate,
+                        id, name, installationId , status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(7), "rated power", location),
                         fields.get(8),
                         FileStorage.parseDouble(fields.get(9), "voltage at maximum power", location),
@@ -215,8 +210,7 @@ public class EquipmentRepository {
                 FileStorage.requireFieldCount(fields, 16, location);
 
                 yield new Battery(
-                        id, name, model, installationId,
-                        status, lastMaintenanceDate,
+                        id, name, installationId , status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(7), "capacity", location),
                         FileStorage.parseDouble(fields.get(8), "normal voltage", location),
                         FileStorage.parseDouble(fields.get(9), "maximum charge current", location),

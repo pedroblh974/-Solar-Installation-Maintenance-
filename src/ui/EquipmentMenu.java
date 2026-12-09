@@ -26,8 +26,6 @@ public class EquipmentMenu {
                 String id = sc.nextLine();
                 System.out.println("Enter Equipment Name: ");
                 String name = sc.nextLine();
-                System.out.println("Enter Equipment Model: ");
-                String model = sc.nextLine();
                 System.out.println("Enter Installation ID: ");
                 String installationId = sc.nextLine();
                 System.out.println("Enter Equipment Status (true/false): ");
@@ -72,7 +70,7 @@ public class EquipmentMenu {
                 double stateOfHealth = sc.nextDouble();
                 System.out.println("Enter Temperature:");
                 double temperature = sc.nextDouble();
-                equipment = new Battery(id, name, model, installationId, status, lastMaintenanceDate, capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
+                equipment = new Battery(id, name, installationId, status, lastMaintenanceDate, capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent, depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
                 } 
                 else if (typeChoice ==2){
                 System.out.println("Enter Rated Power (W):");
@@ -99,7 +97,7 @@ public class EquipmentMenu {
 
                 System.out.println("Enter Tilt:");
                 double tilt = sc.nextDouble();
-                equipment = new Panel(id, name, model, installationId, status, lastMaintenanceDate, ratedPowerW, panelType, voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
+                equipment = new Panel(id, name, installationId, status, lastMaintenanceDate, ratedPowerW, panelType, voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
                 }
                  else if (typeChoice ==3){
                 System.out.println("Enter Inverter Type:");
@@ -124,9 +122,8 @@ public class EquipmentMenu {
                 double frequencyHz = sc.nextDouble();
 
                 System.out.println("Enter Number of Phases:");
-                int phases = sc.nextInt();
 
-                equipment = new Inverter(id, name, model, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz, phases);
+                equipment = new Inverter(id, name, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz);
                 } 
                 
                 if (equipment != null) {
@@ -140,7 +137,7 @@ public class EquipmentMenu {
                 String id = sc.nextLine ();
                 Equipment equipment = service.getEquipmentById(id);
                 if (equipment != null) {
-                    System.out.println("Equipment Found: " + equipment.getName() + ", Model: " + equipment.getModel() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
+                    System.out.println("Equipment Found: " + equipment.getName() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
                 } else {
                     System.out.println("Equipment not found.");
                 }
@@ -151,7 +148,7 @@ public class EquipmentMenu {
                     System.out.println("No equipment found.");
                 } else {
                     for (Equipment equipment : service.getAllEquipment()) {
-                        System.out.println(equipment.getId() + ": " + equipment.getName() + ", Model: " + equipment.getModel() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
+                        System.out.println(equipment.getId() + ": " + equipment.getName() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate());
                     }
                 }
                

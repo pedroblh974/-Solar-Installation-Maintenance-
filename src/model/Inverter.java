@@ -9,11 +9,10 @@ public class Inverter extends Equipment {
     private double outputVoltage;
     private double efficiency;
     private double frequencyHz;
-    private int phases;
 
 
-    public Inverter(String id, String name, String model, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz, int phases) {
-        super(id, name, model, installationId, status, lastMaintenanceDate);
+    public Inverter(String id, String name, String installationId, boolean status, String lastMaintenanceDate, String type, double ratedPowerKw, double maxInputVoltage, double maxInputCurrent, double outputVoltage, double efficiency, double frequencyHz) {
+        super(id, name, installationId, status, lastMaintenanceDate);
         this.type = DomainValidation.requireText(type, "Inverter Type");
         this.ratedPowerKw = DomainValidation.requirePositive(ratedPowerKw, "Rated Power");
         this.maxInputVoltage = DomainValidation.requirePositive(maxInputVoltage, "Max Input Voltage");
@@ -21,7 +20,6 @@ public class Inverter extends Equipment {
         this.outputVoltage = DomainValidation.requirePositive(outputVoltage, "Output Voltage");
         this.efficiency = DomainValidation.requireInRange(efficiency, 0, 100, "Efficiency");
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
-        this.phases = DomainValidation.requireValidPhases(phases);
     }
 
     public String getType() {
@@ -76,13 +74,6 @@ public class Inverter extends Equipment {
         return frequencyHz;
     }
 
-    public int getPhases() {
-        return phases;
-    }
-
-    public void setPhases(int phases) {
-        this.phases = DomainValidation.requireValidPhases(phases);
-    }
 
     public void setFrequencyHz(double frequencyHz) {
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
