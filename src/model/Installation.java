@@ -9,57 +9,62 @@ public class Installation implements Identifiable {
     private boolean status;
 
     public Installation(String id, String name, double capacity, String location) {
-    this.id = id;
-    this.name = name;
-    this.capacity = capacity;
-    this.location = location;
-    this.status = false;
-  }
-  @Override
-  public String getId() {
-    return id;
-  }
-  public void setId(String id) {
-    this.id = id;
-  }
+        this.id = DomainValidation.requireInstallationId(id);
+        this.name = DomainValidation.requireText(name, "Name");
+        this.capacity = DomainValidation.requirePositive(capacity, "Capacity");
+        this.location = DomainValidation.requireText(location, "Location");
+        this.status = false;
+    }
 
-  public String getName() {
-    return name;
-  }
-  public void setName(String name) {
-    this.name = name;
-  }
+    @Override
+    public String getId() {
+        return id;
+    }
 
-  public double getCapacity() {
-    return capacity;
-  }
-  public void setCapacity(double capacity) {
-    this.capacity = capacity;
-  }
+    public void setId(String id) {
+        this.id = DomainValidation.requireInstallationId(id);
+    }
 
-  public String getLocation() {
-    return location;
-  }
-  public void setLocation(String location) {
-    this.location = location;
-  }
-  public void setStatus(boolean status) {
-    this.status = status;
-  }
- 
-  public void activateInstallation() {
-   this.status = true;
-  }
+    public String getName() {
+        return name;
+    }
 
-  public void desactivateInstallation() {
-    this.status = false;
-  }
+    public void setName(String name) {
+        this.name = DomainValidation.requireText(name, "Name");
+    }
 
-  public boolean isCapacityValid(){
-    return this.capacity > 0;
-  }
-  public boolean isStatus() {
+    public double getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(double capacity) {
+        this.capacity = DomainValidation.requirePositive(capacity, "Capacity");
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = DomainValidation.requireText(location, "Location");
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public void activateInstallation() {
+        this.status = true;
+    }
+
+    public void desactivateInstallation() {
+        this.status = false;
+    }
+
+    public boolean isCapacityValid() {
+        return this.capacity > 0;
+    }
+
+    public boolean isStatus() {
         return status;
     }
-}  
-

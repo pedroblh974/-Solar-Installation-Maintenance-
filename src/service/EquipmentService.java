@@ -85,9 +85,7 @@ public class EquipmentService {
         return 0;
     }
 
-<<<<<<< HEAD
-    public double calculateMaximumPower(String id) {
-=======
+
 
     public double getBatteryTemperature(String id) {
         Equipment equipment = repository.getEquipmentById(id);
@@ -110,7 +108,6 @@ public class EquipmentService {
    }
 
     public double calculateMaximumPower(String id){
->>>>>>> 617b91287e910d6050b863df0240efe6b50219f2
         Equipment equipment = repository.getEquipmentById(id);
         if (equipment instanceof Panel) {
             Panel panel = (Panel) equipment;
