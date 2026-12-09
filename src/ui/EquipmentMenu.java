@@ -340,5 +340,5 @@ public class EquipmentMenu {
     } catch (SolarException exception) {
         return false;
     }
-}
+    }
 }
