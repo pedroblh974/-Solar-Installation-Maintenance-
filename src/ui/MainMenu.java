@@ -75,7 +75,15 @@ public class MainMenu {
                     maintenanceMenu.show();
                     break;
 
-                
+                case "6":
+                    new DemoScenario(
+                            installationService,
+                            equipmentService,
+                            readingService,
+                            anomalyService,
+                            maintenanceService
+                    ).run();
+                    break;
 
                 case "0":
                     System.out.println("Goodbye.");
