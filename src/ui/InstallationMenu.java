@@ -1,80 +1,162 @@
 package ui;
 
+import exception.SolarException;
+import java.util.Collection;
 import java.util.Scanner;
+
+import model.DomainValidation;
 import model.Installation;
 import service.InstallationService;
 
-public class InstallationMenu{
+public class InstallationMenu {
 
-    public static void display(Scanner sc, InstallationService service) {
-        int choice = -1;
-        while (choice != 0) {
-            System.out.println("Installation Menu:");
-            System.out.println("1. Add Installation");
-            System.out.println("2. Search Installation");
-            System.out.println("3. Display all Installations");
-            System.out.println("4. Remove Installation");
-            System.out.println("5. Activate Installation");
-            System.out.println("6. Desactivate Installation");
-            System.out.println("0. Back to Main Menu");
-            System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
-            sc.nextLine();
+    private final Scanner scanner;
+    private final InstallationService installationService;
 
-            if (choice == 1) {
-                System.out.println("Enter Installation ID: ");
-                String id = sc.nextLine();
-                System.out.println("Enter Installation Name: ");
-                String name = sc.nextLine();
-                System.out.println("Enter Installation Capacity: ");
-                double capacity = sc.nextDouble();
-                sc.nextLine();
-                System.out.println("Enter Installation Location: ");
-                String location = sc.nextLine();
+    public InstallationMenu(Scanner scanner, InstallationService installationService) {
+        this.scanner = scanner;
+        this.installationService = installationService;
+    }
 
-                Installation installation = new Installation(id, name, capacity, location);
-                service.addInstallation(installation);
-
-            } else if (choice == 2) {
-                System.out.println("Enter Installation ID to search: ");
-                String id = sc.nextLine();
-                Installation installation = service.getInstallationById(id);
-                if (installation != null) {
-                System.out.println("Installation found: " + installation.getId() + ": " + installation.getName() + ", Capacity: " + installation.getCapacity() + ", Location: " + installation.getLocation() +",Status:" + installation.isStatus());
-                } else {
-                    System.out.println("Installation not found.");
+    public void run() {
+        boolean back = false;
+        while (!back) {
+            printMenu();
+            String choice = scanner.nextLine().trim();
+            try {
+                switch (choice) {
+                    case "1":
+                        addInstallation();
+                        break;
+                    case "2":
+                        findInstallationById();
+                        break;
+                    case "3":
+                        printInstallations(installationService.getAllInstallations());
+                        break;
+                    case "4":
+                        removeInstallation();
+                        break;
+                    case "5":
+                        activateInstallation();
+                        break;
+                    case "6":
+                        deactivateInstallation();
+                        break;
+                    case "0":
+                        back = true;
+                        break;
+                    default:
+                        System.out.println("Invalid choice.");
                 }
+            } catch (SolarException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
+            } catch (RuntimeException exception) {
+                System.out.println("Unexpected error: " + exception);
+                exception.printStackTrace();
+            }
+        }
+    }
 
-            } else if (choice == 3) {
-                if (service.getAllInstallations().isEmpty()) {
-                    System.out.println("No installations found.");
-                } else {
-                    System.out.println("All Installations:");
-                    for (Installation installation : service.getAllInstallations()) {
-                        System.out.println(installation.getId() + ": " + installation.getName() + ", Capacity: " + installation.getCapacity() + ", Location: " + installation.getLocation() +",Status:" + installation.isStatus() );
-                    }
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=== Installations ===");
+        System.out.println("1. Add an installation");
+        System.out.println("2. Find an installation by id");
+        System.out.println("3. List all installations");
+        System.out.println("4. Remove an installation");
+        System.out.println("5. Activate an installation");
+        System.out.println("6. Deactivate an installation");
+        System.out.println("0. Back");
+        System.out.print("Your choice: ");
+    }
+
+    private void addInstallation() {
+        String id = askInstallationId();
+        String name = ask("Installation name");
+        double capacity = askCapacity();
+        String location = ask("Installation location");
+
+        Installation installation = new Installation(id, name, capacity, location);
+        installationService.addInstallation(installation);
+    }
+
+    private void findInstallationById() {
+        String id = ask("Installation id (INS-...)");
+        System.out.println(format(installationService.getInstallationById(id)));
+    }
+
+    private void removeInstallation() {
+        String id = ask("Installation id (INS-...)");
+        installationService.removeInstallationById(id);
+    }
+
+    private void activateInstallation() {
+        String id = ask("Installation id (INS-...)");
+        installationService.activateInstallation(id);
+    }
+
+    private void deactivateInstallation() {
+        String id = ask("Installation id (INS-...)");
+        installationService.desactivateInstallation(id);
+    }
+
+    private void printInstallations(Collection<Installation> installations) {
+        if (installations.isEmpty()) {
+            System.out.println("No installations found.");
+            return;
+        }
+        for (Installation installation : installations) {
+            System.out.println(format(installation));
+        }
+    }
+
+    private String format(Installation installation) {
+        return installation.getId() + ": " + installation.getName()
+                + ", Capacity: " + installation.getCapacity()
+                + ", Location: " + installation.getLocation()
+                + ", Status: " + installation.isStatus();
+    }
+
+    private String askInstallationId() {
+        while (true) {
+            String id = ask("Installation id (INS-...)");
+            if (!DomainValidation.isValidInstallationId(id)) {
+                System.out.println("Invalid installation id (expected format INS-xxx), try again.");
+                continue;
+            }
+            boolean exists;
+            try {
+                installationService.getInstallationById(id);
+                exists = true;
+            } catch (SolarException exception) {
+                exists = false;
+            }
+            if (exists) {
+                System.out.println("Installation id already exists, try again.");
+                continue;
+            }
+            return id;
+        }
+    }
+
+    private double askCapacity() {
+        while (true) {
+            String input = ask("Installation capacity");
+            try {
+                double capacity = Double.parseDouble(input);
+                if (capacity > 0) {
+                    return capacity;
                 }
-
-            } else if (choice == 4) {
-                System.out.println("Enter Installation ID to remove: ");
-                String id = sc.nextLine();
-                service.removeInstallationById(id);
-
-            } else if (choice == 5) {
-                System.out.println("Enter Installation ID to activate: ");
-                String id = sc.nextLine();
-                service.activateInstallation(id);
+                System.out.println("Capacity must be greater than 0, try again.");
+            } catch (NumberFormatException exception) {
+                System.out.println("Invalid number, try again.");
             }
-            
-            else if (choice == 6) {
-                System.out.println("Enter Installation ID to desactivate: ");
-                String id = sc.nextLine();
-                service.desactivateInstallation(id);
-            }
+        }
+    }
 
-            else if (choice != 0) {
-                System.out.println("Invalid choice. Try again.");
-            }
-}
+    private String ask(String label) {
+        System.out.print(label + ": ");
+        return scanner.nextLine().trim();
     }
 }

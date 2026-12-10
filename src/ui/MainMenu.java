@@ -60,9 +60,8 @@ public class MainMenu {
             switch (choice) {
 
                 case "1":
-                    InstallationMenu.display(scanner, installationService);
+                    new InstallationMenu(scanner, installationService).run();
                     break;
-
                 case "2":
                     new EquipmentMenu(scanner, equipmentService, thresholdRepository).run();
                     break;
