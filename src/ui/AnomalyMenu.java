@@ -22,7 +22,6 @@ public class AnomalyMenu {
             System.out.println("1. Check reading for anomaly");
             System.out.println("2. List active anomalies");
             System.out.println("3. List all anomalies");
-            System.out.println("4. Close anomaly");
             System.out.println("0. Back");
             System.out.print("Choice: ");
 
@@ -38,7 +37,6 @@ public class AnomalyMenu {
                     case "3":
                         printList(anomalyService.getAllAnomalys());
                         break;
-                    
                     case "0":
                         return;
                     default:
