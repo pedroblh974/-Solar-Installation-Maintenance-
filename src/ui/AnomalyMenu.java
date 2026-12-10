@@ -3,7 +3,9 @@ package ui;
 import exception.SolarException;
 import java.util.ArrayList;
 import java.util.Scanner;
+
 import model.Anomaly;
+import model.DomainValidation;
 import service.AnomalyService;
 
 public class AnomalyMenu {
@@ -16,16 +18,10 @@ public class AnomalyMenu {
         this.anomalyService = anomalyService;
     }
 
-    public void show() {
-        while (true) {
-            System.out.println("\n--- ANOMALIES ---");
-            System.out.println("1. Check reading for anomaly");
-            System.out.println("2. List active anomalies");
-            System.out.println("3. List all anomalies");
-            System.out.println("4. Close anomaly");
-            System.out.println("0. Back");
-            System.out.print("Choice: ");
-
+    public void run() {
+        boolean back = false;
+        while (!back) {
+            printMenu();
             String choice = scanner.nextLine().trim();
             try {
                 switch (choice) {
@@ -33,28 +29,40 @@ public class AnomalyMenu {
                         checkReading();
                         break;
                     case "2":
-                        printList(anomalyService.getActiveAnomalies());
+                        printAnomalies(anomalyService.getActiveAnomalies());
                         break;
                     case "3":
-                        printList(anomalyService.getAllAnomalys());
-                        break;
-                    case "4":
-                        closeAnomaly();
+                        printAnomalies(anomalyService.getAllAnomalys());
                         break;
                     case "0":
-                        return;
+                        back = true;
+                        break;
                     default:
                         System.out.println("Invalid choice.");
                 }
-            } catch (SolarException | IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
+            } catch (SolarException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
             }
         }
     }
 
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=== Anomalies ===");
+        System.out.println("1. Check a reading for anomaly");
+        System.out.println("2. List active anomalies");
+        System.out.println("3. List all anomalies");
+        System.out.println("0. Back");
+        System.out.print("Your choice: ");
+    }
+
     private void checkReading() {
+<<<<<<< HEAD
         System.out.print("Reading ID (RD-...): ");
         String readingId = scanner.nextLine().trim();
+=======
+        String readingId = askReadingId();
+>>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
         String result = anomalyService.checkReading(readingId);
         if (result == null || result.isEmpty()) {
             System.out.println("No anomaly triggered.");
@@ -63,6 +71,7 @@ public class AnomalyMenu {
         }
     }
 
+<<<<<<< HEAD
     private void closeAnomaly() {
         System.out.print("Anomaly ID (AN-...): ");
         String id = scanner.nextLine().trim();
@@ -73,12 +82,31 @@ public class AnomalyMenu {
     }
 
     private void printList(ArrayList<Anomaly> anomalies) {
+=======
+    private void printAnomalies(ArrayList<Anomaly> anomalies) {
+>>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
         if (anomalies.isEmpty()) {
             System.out.println("No anomalies found.");
             return;
         }
-        for (Anomaly a : anomalies) {
-            System.out.println(a);
+        for (Anomaly anomaly : anomalies) {
+            System.out.println(anomaly);
+        }
+    }
+
+    private String ask(String label) {
+        System.out.print(label + ": ");
+        return scanner.nextLine().trim();
+    }
+
+    private String askReadingId() {
+        while (true) {
+            String input = ask("Reading id (RD-...)");
+            try {
+                return DomainValidation.requireReadingId(input);
+            } catch (IllegalArgumentException exception) {
+                System.out.println(exception.getMessage() + ", try again.");
+            }
         }
     }
 }

@@ -71,14 +71,13 @@ public class MainMenu {
                     break;
 
                 case "4":
-                    anomalyMenu.show();
-                    break;
+                     anomalyMenu.run();
+                     break;
 
                 case "5":
-                    maintenanceMenu.show();
-                    break;
-
-                case "6":
+                      maintenanceMenu.run();
+                     break;
+               case "6":
                     new DemoScenario(
                             installationService,
                             equipmentService,

@@ -13,6 +13,7 @@ import model.Panel;
 import model.Threshold;
 import repository.ThresholdRepository;
 import service.EquipmentService;
+import storage.FileStorage;
 
 public class EquipmentMenu {
 
