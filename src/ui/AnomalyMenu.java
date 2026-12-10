@@ -38,9 +38,7 @@ public class AnomalyMenu {
                     case "3":
                         printList(anomalyService.getAllAnomalys());
                         break;
-                    case "4":
-                        closeAnomaly();
-                        break;
+                    
                     case "0":
                         return;
                     default:
@@ -61,15 +59,6 @@ public class AnomalyMenu {
         } else {
             System.out.println(result);
         }
-    }
-
-    private void closeAnomaly() {
-        System.out.print("Anomaly ID: ");
-        String id = scanner.nextLine().trim();
-        System.out.print("Closure date (yyyy-MM-dd): ");
-        String date = scanner.nextLine().trim();
-        anomalyService.closeAnomaly(id, date);
-        System.out.println("Anomaly closed.");
     }
 
     private void printList(ArrayList<Anomaly> anomalies) {
