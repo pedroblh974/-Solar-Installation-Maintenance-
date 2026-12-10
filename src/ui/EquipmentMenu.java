@@ -75,7 +75,7 @@ public class EquipmentMenu {
         String id = askEquipmentId();
         String installationId = ask("Installation id");
         boolean status = askBoolean("Equipment status (true/false)");
-        String lastMaintenanceDate = ask("Last maintenance date");
+        String lastMaintenanceDate = ask("Last maintenance date (yyyy-MM-dd)");
 
         Equipment equipment = askEquipmentType(
                 id, installationId, status, lastMaintenanceDate);

@@ -53,7 +53,7 @@ public class AnomalyMenu {
     }
 
     private void checkReading() {
-        System.out.print("Reading ID: ");
+        System.out.print("Reading ID (RD-...): ");
         String readingId = scanner.nextLine().trim();
         String result = anomalyService.checkReading(readingId);
         if (result == null || result.isEmpty()) {
@@ -64,7 +64,7 @@ public class AnomalyMenu {
     }
 
     private void closeAnomaly() {
-        System.out.print("Anomaly ID: ");
+        System.out.print("Anomaly ID (AN-...): ");
         String id = scanner.nextLine().trim();
         System.out.print("Closure date (yyyy-MM-dd): ");
         String date = scanner.nextLine().trim();

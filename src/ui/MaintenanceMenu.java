@@ -58,9 +58,9 @@ public class MaintenanceMenu {
     }
 
     private void addIntervention() {
-        System.out.print("Intervention ID: ");
+        System.out.print("Intervention ID (IN-...): ");
         String id = scanner.nextLine().trim();
-        System.out.print("Anomaly ID: ");
+        System.out.print("Anomaly ID(AN-...): ");
         String anomalyId = scanner.nextLine().trim();
 
         System.out.print("Technician: ");
@@ -110,7 +110,7 @@ public class MaintenanceMenu {
     }
 
     private void closeAnomaly() {
-        System.out.print("Anomaly ID: ");
+        System.out.print("Anomaly ID(AN-...): ");
         String anomalyId = scanner.nextLine().trim();
         System.out.print("Closure date (yyyy-MM-dd): ");
         String closureDate = scanner.nextLine().trim();
