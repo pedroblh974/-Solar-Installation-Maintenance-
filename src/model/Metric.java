@@ -2,13 +2,13 @@ package model;
 
 
 public enum Metric {
-    POWER_OUTPUT("Puissance de sortie", Unit.KILOWATT),
-    ENERGY_PRODUCED("Énergie produite", Unit.KILOWATT_HOUR),
-    VOLTAGE("Tension", Unit.VOLT),
-    CURRENT("Courant", Unit.AMPERE),
-    TEMPERATURE("Température", Unit.CELSIUS),
-    BATTERY_LEVEL("Niveau de batterie", Unit.PERCENT),
-    GRID_FREQUENCY("Fréquence réseau", Unit.HERTZ);
+    POWER_OUTPUT("POWER_OUTPUT", Unit.KILOWATT),
+    ENERGY_PRODUCED("ENERGY_PRODUCED", Unit.KILOWATT_HOUR),
+    VOLTAGE("VOLTAGE", Unit.VOLT),
+    CURRENT("CURRENT", Unit.AMPERE),
+    TEMPERATURE("TEMPERATURE", Unit.CELSIUS),
+    BATTERY_LEVEL("BATTERY_LEVEL", Unit.PERCENT),
+    GRID_FREQUENCY("GRID_FREQUENCY", Unit.HERTZ);
 
     private final String label;
     private final Unit unit;
