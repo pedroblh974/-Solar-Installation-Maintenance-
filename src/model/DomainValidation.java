@@ -62,6 +62,12 @@ public final class DomainValidation {
    public static boolean isValidEquipmentId(String id) {
         return id != null && id.matches("EQ-[A-Za-z0-9-]{3,24}");
     }
+    public static boolean isValidAnomalyId(String id) {
+        return id != null && id.matches("AN-[A-Za-z0-9-]{3,24}");
+    }
+    public static boolean isValidInterventionId(String id) {
+        return id != null && id.matches("INT-[A-Za-z0-9-]{3,24}");
+    }
 
     public static boolean isValidReadingId(String id) {
         return id != null && id.matches("RD-[A-Za-z0-9-]{3,24}");
@@ -71,6 +77,18 @@ public final class DomainValidation {
         return id != null && id.matches("INS-[A-Za-z0-9-]{3,24}");
     }
 
+    public static String requireAnomalyId(String id) {
+        if (!isValidAnomalyId(id)) {
+            throw new IllegalArgumentException("Invalid Anomaly ID");
+        }
+        return id;
+    }
+    public static String requireInterventionId(String id) {
+        if (!isValidInterventionId(id)) {
+            throw new IllegalArgumentException("Invalid Intervention ID");
+        }
+        return id;
+    }
     public static String requireInstallationId(String id) {
         if (!isValidInstallationId(id)) {
             throw new IllegalArgumentException("Invalid Installation ID");

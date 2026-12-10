@@ -3,6 +3,9 @@ package ui;
 import exception.SolarException;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.function.UnaryOperator;
+
+import model.DomainValidation;
 import model.Intervention;
 import service.AnomalyService;
 import service.MaintenanceService;
@@ -21,16 +24,10 @@ public class MaintenanceMenu {
         this.anomalyService = anomalyService;
     }
 
-    public void show() {
-        while (true) {
-            System.out.println("\n--- MAINTENANCE ---");
-            System.out.println("1. Add intervention for anomaly");
-            System.out.println("2. List interventions");
-            System.out.println("3. Record intervention report");
-            System.out.println("4. Close anomaly");
-            System.out.println("0. Back");
-            System.out.print("Choice: ");
-
+    public void run() {
+        boolean back = false;
+        while (!back) {
+            printMenu();
             String choice = scanner.nextLine().trim();
             try {
                 switch (choice) {
@@ -38,7 +35,7 @@ public class MaintenanceMenu {
                         addIntervention();
                         break;
                     case "2":
-                        listInterventions();
+                        printInterventions(maintenanceService.getAllInterventions());
                         break;
                     case "3":
                         recordReport();
@@ -47,62 +44,67 @@ public class MaintenanceMenu {
                         closeAnomaly();
                         break;
                     case "0":
-                        return;
+                        back = true;
+                        break;
                     default:
                         System.out.println("Invalid choice.");
                 }
-            } catch (SolarException | IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
+            } catch (SolarException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
             }
         }
     }
 
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=== Maintenance ===");
+        System.out.println("1. Add an intervention for an anomaly");
+        System.out.println("2. List interventions");
+        System.out.println("3. Record an intervention report");
+        System.out.println("4. Close an anomaly");
+        System.out.println("0. Back");
+        System.out.print("Your choice: ");
+    }
+
     private void addIntervention() {
-        System.out.print("Intervention ID: ");
-        String id = scanner.nextLine().trim();
-        System.out.print("Anomaly ID: ");
-        String anomalyId = scanner.nextLine().trim();
+        String id = askValid("Intervention id (INT-...)", DomainValidation::requireInterventionId);
+        String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
+        String technician = askValid("Technician",
+                value -> DomainValidation.requireText(value, "Technician"));
+        String startDate = askDate("Start date");
 
-        System.out.print("Technician: ");
-        String technician = scanner.nextLine().trim();
-        System.out.print("Start date (yyyy-MM-dd): ");
-        String startDate = scanner.nextLine().trim();
-
-        Intervention intervention = new Intervention(id, anomalyId, technician, startDate);
-        maintenanceService.addIntervention(intervention);
+        maintenanceService.addIntervention(
+                new Intervention(id, anomalyId, technician, startDate));
         System.out.println("Intervention added.");
     }
 
-    private void listInterventions() {
-        ArrayList<Intervention> list = maintenanceService.getAllInterventions();
-        if (list.isEmpty()) {
+    private void printInterventions(ArrayList<Intervention> interventions) {
+        if (interventions.isEmpty()) {
             System.out.println("No interventions found.");
             return;
         }
-        for (Intervention i : list) {
-            System.out.println(i);
+        for (Intervention intervention : interventions) {
+            System.out.println(intervention);
         }
     }
 
     private void recordReport() {
-        System.out.print("Intervention ID: ");
-        String id = scanner.nextLine().trim();
+        String id = askValid("Intervention id (INT-...)", DomainValidation::requireInterventionId);
         Intervention intervention = maintenanceService.getInterventionById(id);
 
-        System.out.print("Type (repair/replacement): ");
-        String type = scanner.nextLine().trim();
-        if (!(Intervention.isValidType(type))) {
-            throw new IllegalArgumentException("Invalid intervention type: " + type);
-        }
-
-        System.out.print("Description: ");
-        String description = scanner.nextLine().trim();
-        System.out.print("Parts replaced: ");
-        String parts = scanner.nextLine().trim();
-        System.out.print("Cost: ");
-        String cost = scanner.nextLine().trim();
-        System.out.print("End date (yyyy-MM-dd): ");
-        String endDate = scanner.nextLine().trim();
+        String type = askValid("Type (repair/replacement)", value -> {
+            if (!Intervention.isValidType(value)) {
+                throw new IllegalArgumentException("Invalid intervention type: " + value);
+            }
+            return value;
+        });
+        String description = ask("Description");
+        String parts = ask("Parts replaced");
+        String cost = askValid("Cost", value -> {
+            DomainValidation.requireNumber(value, "Cost");
+            return value;
+        });
+        String endDate = askDate("End date");
 
         intervention.setReport(type, description, parts, cost, endDate);
         maintenanceService.saveChanges();
@@ -110,11 +112,31 @@ public class MaintenanceMenu {
     }
 
     private void closeAnomaly() {
-        System.out.print("Anomaly ID: ");
-        String anomalyId = scanner.nextLine().trim();
-        System.out.print("Closure date (yyyy-MM-dd): ");
-        String closureDate = scanner.nextLine().trim();
+        String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
+        String closureDate = askDate("Closure date");
         anomalyService.closeAnomaly(anomalyId, closureDate);
         System.out.println("Anomaly closed.");
+    }
+
+    private String ask(String label) {
+        System.out.print(label + ": ");
+        return scanner.nextLine().trim();
+    }
+
+    private String askDate(String label) {
+        return askValid(label + " (yyyy-MM-dd)",
+                value -> DomainValidation.requireDate(value, label));
+    }
+
+    // Repeats the question until the validator accepts the input.
+    private String askValid(String label, UnaryOperator<String> validator) {
+        while (true) {
+            String input = ask(label);
+            try {
+                return validator.apply(input);
+            } catch (IllegalArgumentException exception) {
+                System.out.println(exception.getMessage() + ", try again.");
+            }
+        }
     }
 }
