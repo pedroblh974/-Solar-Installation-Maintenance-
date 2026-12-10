@@ -1,2 +1,3 @@
 INS-DEMO-7|Site Alpha|50.0|Oran|true
 INS-DEMO-1|Site Alpha|50.0|Oran|true
+INS-020|JJJJ|999.0|999|false
