@@ -89,7 +89,7 @@ public class MainMenu {
                     break;
 
                 case "0":
-                    System.out.println("Goodbye.");
+                    System.out.println("ADIOS.");
                     return;
 
                 default:
