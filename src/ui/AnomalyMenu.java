@@ -22,7 +22,6 @@ public class AnomalyMenu {
             System.out.println("1. Check reading for anomaly");
             System.out.println("2. List active anomalies");
             System.out.println("3. List all anomalies");
-            System.out.println("4. Close anomaly");
             System.out.println("0. Back");
             System.out.print("Choice: ");
 
@@ -37,9 +36,6 @@ public class AnomalyMenu {
                         break;
                     case "3":
                         printList(anomalyService.getAllAnomalys());
-                        break;
-                    case "4":
-                        closeAnomaly();
                         break;
                     case "0":
                         return;
@@ -61,15 +57,6 @@ public class AnomalyMenu {
         } else {
             System.out.println(result);
         }
-    }
-
-    private void closeAnomaly() {
-        System.out.print("Anomaly ID: ");
-        String id = scanner.nextLine().trim();
-        System.out.print("Closure date (yyyy-MM-dd): ");
-        String date = scanner.nextLine().trim();
-        anomalyService.closeAnomaly(id, date);
-        System.out.println("Anomaly closed.");
     }
 
     private void printList(ArrayList<Anomaly> anomalies) {
