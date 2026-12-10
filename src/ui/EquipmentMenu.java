@@ -133,7 +133,7 @@ public class EquipmentMenu {
 
     private String askThresholdId() {
         while (true) {
-            String id = ask("Threshold ID");
+            String id = ask("Threshold id (TH-...)");
             if (id.isEmpty()) {
                 System.out.println("Threshold ID is required, try again.");
                 continue;
