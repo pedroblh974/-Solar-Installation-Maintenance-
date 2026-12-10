@@ -8,6 +8,7 @@ public class Installation implements Identifiable {
     private String location;
     private boolean status;
 
+    // Creates a new Installation object.
     public Installation(String id, String name, double capacity, String location) {
         this.id = DomainValidation.requireInstallationId(id);
         this.name = DomainValidation.requireText(name, "Name");
@@ -17,10 +18,12 @@ public class Installation implements Identifiable {
     }
 
     @Override
+    // Gets the values stored in this object.
     public String getId() {
         return id;
     }
 
+    // Sets the values stored in this object.
     public void setId(String id) {
         this.id = DomainValidation.requireInstallationId(id);
     }
@@ -53,10 +56,12 @@ public class Installation implements Identifiable {
         this.status = status;
     }
 
+    // Activates the installation.
     public void activateInstallation() {
         this.status = true;
     }
 
+    // Deactivates the installation.
     public void desactivateInstallation() {
         this.status = false;
     }
@@ -69,4 +74,3 @@ public class Installation implements Identifiable {
         return status;
     }
 }
-  

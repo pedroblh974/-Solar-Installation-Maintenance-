@@ -15,14 +15,14 @@ public class MaintenanceMenu {
     private final MaintenanceService maintenanceService;
     private final AnomalyService anomalyService;
 
-    public MaintenanceMenu(Scanner scanner,
-            MaintenanceService maintenanceService,
-            AnomalyService anomalyService) {
+    // Creates a new MaintenanceMenu object.
+    public MaintenanceMenu(Scanner scanner, MaintenanceService maintenanceService, AnomalyService anomalyService) {
         this.scanner = scanner;
         this.maintenanceService = maintenanceService;
         this.anomalyService = anomalyService;
     }
 
+    // Runs this menu.
     public void run() {
         boolean back = false;
         while (!back) {
@@ -54,6 +54,7 @@ public class MaintenanceMenu {
         }
     }
 
+    // Shows the menu options.
     private void printMenu() {
         System.out.println();
         System.out.println("=== Maintenance ===");
@@ -65,6 +66,7 @@ public class MaintenanceMenu {
         System.out.print("Your choice: ");
     }
 
+    // Adds a new intervention.
     private void addIntervention() {
         String id = askValid("Intervention id (INT-...)", DomainValidation::requireInterventionId);
         String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
@@ -73,10 +75,12 @@ public class MaintenanceMenu {
         String startDate = askDate("Start date");
 
         maintenanceService.addIntervention(
+                // Handles intervention.
                 new Intervention(id, anomalyId, technician, startDate));
         System.out.println("Intervention added.");
     }
 
+    // Shows the interventions.
     private void printInterventions(ArrayList<Intervention> interventions) {
         if (interventions.isEmpty()) {
             System.out.println("No interventions found.");
@@ -87,12 +91,14 @@ public class MaintenanceMenu {
         }
     }
 
+    // Handles record report.
     private void recordReport() {
         String id = askValid("Intervention id (INT-...)", DomainValidation::requireInterventionId);
         Intervention intervention = maintenanceService.getInterventionById(id);
 
         String type = askValid("Type (repair/replacement)", value -> {
             if (!Intervention.isValidType(value)) {
+                // Handles illegal argument exception.
                 throw new IllegalArgumentException("Invalid intervention type: " + value);
             }
             return value;
@@ -110,6 +116,7 @@ public class MaintenanceMenu {
         System.out.println("Report saved.");
     }
 
+    // Handles close anomaly.
     private void closeAnomaly() {
         String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
         String closureDate = askDate("Closure date");
@@ -117,12 +124,15 @@ public class MaintenanceMenu {
         System.out.println("Anomaly closed.");
     }
 
+    // Asks the user to enter a value.
     private String ask(String label) {
         System.out.print(label + ": ");
         return scanner.nextLine().trim();
     }
 
+    // Asks the user to enter a date.
     private String askDate(String label) {
+        // Asks the user for a valid value.
         return askValid(label + " (yyyy-MM-dd)",
                 value -> DomainValidation.requireDate(value, label));
     }

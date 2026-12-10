@@ -6,9 +6,12 @@ import java.util.Objects;
 
 public final class TextCodec {
 
+
+//Creates a new TextCodec object.
     private TextCodec() {
     }
 
+//Converts the value into a text format.
     public static String encode(List<String> fields) {
         Objects.requireNonNull(fields, "fields");
         StringBuilder record = new StringBuilder();
@@ -26,6 +29,7 @@ public final class TextCodec {
         return record.toString();
     }
 
+//Reads a value from its text format.
     public static List<String> decode(String record, String location) {
         Objects.requireNonNull(record, "record");
         ArrayList<String> fields = new ArrayList<>();
@@ -53,6 +57,7 @@ public final class TextCodec {
             }
         }
         if (escaped) {
+//Handles illegal argument exception.
             throw new IllegalArgumentException("Incomplete escape sequence in " + location);
         }
         fields.add(field.toString());

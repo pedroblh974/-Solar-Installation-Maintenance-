@@ -10,6 +10,7 @@ public final class FileReturnCheckRepository {
     private final FileStorage storage;
     private final ArrayList<ReturnCheck> returnChecks = new ArrayList<>();
 
+//Creates a new FileReturnCheckRepository object.
     public FileReturnCheckRepository(Path directory) {
         storage = new FileStorage(directory);
         for (ArrayList<String> fields : storage.readRecords(DataFiles.RETURN_CHECKS)) {
@@ -21,11 +22,14 @@ public final class FileReturnCheckRepository {
         }
     }
 
+//Adds a new return check.
     public void addReturnCheck(ReturnCheck returnCheck) {
         if (returnCheck == null) {
+//Handles illegal argument exception.
             throw new IllegalArgumentException("Return check cannot be null");
         }
         if (getReturnCheckById(returnCheck.getId()) != null) {
+//Handles illegal argument exception.
             throw new IllegalArgumentException("Duplicate return check id: " + returnCheck.getId());
         }
         returnChecks.add(returnCheck);
@@ -37,6 +41,7 @@ public final class FileReturnCheckRepository {
         }
     }
 
+//Gets the values stored in this object.
     public ReturnCheck getReturnCheckById(String id) {
         for (ReturnCheck returnCheck : returnChecks) {
             if (returnCheck.getId().equals(id)) {
@@ -50,6 +55,7 @@ public final class FileReturnCheckRepository {
         return new ArrayList<>(returnChecks);
     }
 
+//Removes  return check by id.
     public void removeReturnCheckById(String id) {
         ReturnCheck returnCheck = getReturnCheckById(id);
         if (returnCheck == null) {
@@ -65,6 +71,7 @@ public final class FileReturnCheckRepository {
         }
     }
 
+//Saves the changes.
     public void saveChanges() {
         ArrayList<ArrayList<String>> records = new ArrayList<>();
         for (ReturnCheck check : returnChecks) {

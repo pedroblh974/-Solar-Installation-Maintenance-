@@ -13,10 +13,12 @@ public class AnomalyRepository {
     private final ArrayList<Anomaly> anomalys = new ArrayList<>();
     private final FileStorage storage;
 
+    // Creates a new AnomalyRepository object.
     public AnomalyRepository() {
         storage = null;
     }
 
+    // Creates a new AnomalyRepository object.
     public AnomalyRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
@@ -30,23 +32,28 @@ public class AnomalyRepository {
                     anomaly.setStatus(Anomaly.status_closed);
                 } else if (Anomaly.status_active.equals(fields.get(7))) {
                     if (!fields.get(6).isEmpty()) {
+                        // Handles illegal argument exception.
                         throw new IllegalArgumentException(
                                 "Active anomaly has a closure date");
                     }
                 } else {
+                    // Handles illegal argument exception.
                     throw new IllegalArgumentException(
                             "Invalid anomaly status: " + fields.get(7));
                 }
                 anomalys.add(anomaly);
             } catch (IllegalArgumentException exception) {
+                // Handles illegal state exception.
                 throw new IllegalStateException("Invalid anomaly record in " + FILE_NAME,
                         exception);
             }
         }
     }
 
+    // Adds a new anomaly.
     public void addAnomaly(Anomaly anomaly) {
         if (getAnomalyById(anomaly.getId()) != null) {
+            // Handles duplicate id exception.
             throw new DuplicateIdException(anomaly.getId());
         }
         anomalys.add(anomaly);
@@ -58,6 +65,7 @@ public class AnomalyRepository {
         }
     }
 
+    // Gets the values stored in this object.
     public Anomaly getAnomalyById(String id) {
         for (Anomaly anomaly : anomalys) {
             if (anomaly.getId().equals(id)) {
@@ -67,6 +75,7 @@ public class AnomalyRepository {
         return null;
     }
 
+    // Returns the active anomalies.
     public Anomaly findActive(String equipmentId) {
         for (Anomaly anomaly : anomalys) {
             if (anomaly.isActive() && anomaly.getEquipmentId().equals(equipmentId)) {
@@ -76,6 +85,7 @@ public class AnomalyRepository {
         return null;
     }
 
+    // Returns the active anomalies.
     public Anomaly findActive(String equipmentId, String thresholdId) {
         for (Anomaly anomaly : anomalys) {
             if (anomaly.isActive() && anomaly.isSameProblem(equipmentId, thresholdId)) {
@@ -85,6 +95,7 @@ public class AnomalyRepository {
         return null;
     }
 
+    // Creates the next available ID.
     public String nextId() {
         int candidate = 1;
         while (getAnomalyById("AN-" + candidate) != null) {
@@ -107,6 +118,7 @@ public class AnomalyRepository {
         return new ArrayList<>(anomalys);
     }
 
+    // Saves the changes.
     public void saveChanges() {
         if (storage == null) {
             return;

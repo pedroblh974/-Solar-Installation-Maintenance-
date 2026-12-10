@@ -16,7 +16,9 @@ public class Anomaly implements Identifiable {
     private String closureDate;
     private String status;
 
-    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description, String detectionDate) {
+    // Creates a new Anomaly object.
+    public Anomaly(String id, String equipmentId, String readingId, String thresholdId, String description,
+            String detectionDate) {
         this.id = DomainValidation.requireText(id, "Id");
         this.equipmentId = DomainValidation.requireText(equipmentId, "equipment Id");
         this.readingId = DomainValidation.requireText(readingId, "reading Id");
@@ -27,6 +29,7 @@ public class Anomaly implements Identifiable {
     }
 
     @Override
+    // Gets the values stored in this object.
     public String getId() {
         return id;
     }
@@ -55,6 +58,7 @@ public class Anomaly implements Identifiable {
         return closureDate;
     }
 
+    // Sets the values stored in this object.
     public void setClosureDate(String date) {
         this.closureDate = DomainValidation.requireDate(date, "closure date");
     }
@@ -66,6 +70,7 @@ public class Anomaly implements Identifiable {
 
     public void setStatus(String status) {
         if (!status_active.equals(status) && !status_closed.equals(status)) {
+            // Handles illegal argument exception.
             throw new IllegalArgumentException("Invalid anomaly status: " + status);
         }
         this.status = status;
@@ -79,11 +84,14 @@ public class Anomaly implements Identifiable {
         return ((this.getEquipmentId()).equals(equipmentId)) && ((this.getThresholdId()).equals(thresholdId));
     }
 
+    // Closes this anomaly.
     public void close(String closureDate) {
         if (!isActive()) {
+            // Handles anomaly already closed exception.
             throw new AnomalyAlreadyClosedException("Anomaly " + id + " is already closed");
         }
         if (closureDate == null || closureDate.isEmpty()) {
+            // Handles closure not allowed exception.
             throw new ClosureNotAllowedException("Closure date is required");
         }
         this.closureDate = closureDate;
@@ -91,6 +99,7 @@ public class Anomaly implements Identifiable {
     }
 
     @Override
+    // Checks whether two objects are equal.
     public boolean equals(Object other) {
         if (this == other) {
             return true;
@@ -102,13 +111,17 @@ public class Anomaly implements Identifiable {
     }
 
     @Override
+    // Returns the hash code of this object.
     public int hashCode() {
         return id.hashCode();
     }
 
     @Override
+    // Returns a text description of this object.
     public String toString() {
-        return "Anomaly " + id + "{\n  equipmentId = " + getEquipmentId() + "\n  status = " + status + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = " + description + "\n}";
+        return "Anomaly " + id + "{\n  equipmentId = " + getEquipmentId() + "\n  status = " + status
+                + "\n  detection date = " + detectionDate + "\n  closure date = " + closureDate + "\n  description = "
+                + description + "\n}";
     }
 
 }

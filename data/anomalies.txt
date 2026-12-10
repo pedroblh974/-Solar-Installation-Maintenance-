@@ -1,0 +1,1 @@
+AN-1|EQ-INV-001|RD-DEMO-500|TH-DEMO-TEMP|TEMPERATURE (°C) = 500.0 °C (Threshold{id='TH-DEMO-TEMP', equipmentId='EQ-INV-001', metric=TEMPERATURE, min=30.0, max=100.0 °C, active=true})|2026-12-10||active

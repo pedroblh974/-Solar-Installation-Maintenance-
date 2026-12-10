@@ -10,6 +10,7 @@ public class ReturnCheck implements Identifiable {
     private final String readingId;
     private final String comment;
 
+//Creates a new ReturnCheck object.
     public ReturnCheck(String id, String interventionId, String checkDate, String checker, boolean result, String readingId, String comment) {
         this.id = DomainValidation.requireText(id, "Id");
         this.interventionId = DomainValidation.requireText(interventionId, "Intervention Id");
@@ -21,6 +22,7 @@ public class ReturnCheck implements Identifiable {
     }
 
     @Override
+//Gets the values stored in this object.
     public String getId() {
         return id;
     }
@@ -50,6 +52,7 @@ public class ReturnCheck implements Identifiable {
     }
 
     @Override
+//Returns a text description of this object.
     public String toString() {
         String r;
         if (result) {

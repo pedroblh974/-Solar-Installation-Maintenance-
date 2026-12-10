@@ -1,11 +1,11 @@
 import java.nio.file.Path;
-
 import repository.*;
 import service.*;
 import ui.MainMenu;
 
 public class Main {
 
+//Starts the program.
     public static void main(String[] args) {
         Path dataDirectory = args.length > 0 ? Path.of(args[0]) : Path.of("data");
 

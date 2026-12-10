@@ -11,6 +11,7 @@ public class Inverter extends Equipment {
     private double frequencyHz;
     private int phases;
 
+//Creates a new Inverter object.
     public Inverter(String id, String name, String installationId, boolean status,
                     String lastMaintenanceDate, String type, double ratedPowerKw,
                     double maxInputVoltage, double maxInputCurrent, double outputVoltage,
@@ -26,6 +27,7 @@ public class Inverter extends Equipment {
         this.phases = DomainValidation.requireValidPhases(phases);
     }
 
+//Creates a new Inverter object.
     public Inverter(String id, String name, String installationId, boolean status,
                     String lastMaintenanceDate, String type, double ratedPowerKw,
                     double maxInputVoltage, double maxInputCurrent, double outputVoltage,
@@ -34,6 +36,7 @@ public class Inverter extends Equipment {
                 maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz, 1);
     }
 
+//Creates a new Inverter object.
     public Inverter(String id, String installationId, boolean status,
                     String lastMaintenanceDate, String type, double ratedPowerKw,
                     double maxInputVoltage, double maxInputCurrent, double outputVoltage,
@@ -42,10 +45,12 @@ public class Inverter extends Equipment {
                 maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz, 1);
     }
 
+//Gets the values stored in this object.
     public String getType() {
         return type;
     }
 
+//Sets the values stored in this object.
     public void setType(String type) {
         this.type = DomainValidation.requireText(type, "Inverter Type");
     }
@@ -106,10 +111,12 @@ public class Inverter extends Equipment {
         this.frequencyHz = DomainValidation.requirePositive(frequencyHz, "Frequency");
     }
 
+//Calculates the maximum input power.
     public double calculateMaxInputPower() {
         return maxInputVoltage * maxInputCurrent;
     }
 
+//Calculates the rated output power.
     public double calculateRatedOutputPowerW() {
         return ratedPowerKw * 1000;
     }

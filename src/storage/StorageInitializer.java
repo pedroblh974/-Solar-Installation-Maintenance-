@@ -6,9 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class StorageInitializer {
+
+//Creates a new StorageInitializer object.
     private StorageInitializer() {
     }
 
+//Prepares the storage files.
     public static void initialize(Path directory) {
         try {
             Files.createDirectories(directory);
@@ -19,6 +22,7 @@ public final class StorageInitializer {
                 }
             }
         } catch (IOException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException(
                     "Cannot initialize data directory " + directory.toAbsolutePath(), exception);
         }

@@ -21,6 +21,7 @@ public class EquipmentMenu {
     private final EquipmentService equipmentService;
     private final ThresholdRepository thresholdRepository;
 
+    // Creates a new EquipmentMenu object.
     public EquipmentMenu(Scanner scanner, EquipmentService equipmentService,
             ThresholdRepository thresholdRepository) {
         this.scanner = scanner;
@@ -28,6 +29,7 @@ public class EquipmentMenu {
         this.thresholdRepository = thresholdRepository;
     }
 
+    // Runs this menu.
     public void run() {
         boolean back = false;
         while (!back) {
@@ -59,6 +61,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Shows the menu options.
     private void printMenu() {
         System.out.println();
         System.out.println("=== Equipment ===");
@@ -70,7 +73,7 @@ public class EquipmentMenu {
         System.out.print("Your choice: ");
     }
 
-    //  Actions
+    // Actions
 
     private void addEquipment() {
         String id = askEquipmentId();
@@ -89,6 +92,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Sets the limits for the selected equipment.
     private void configureThresholdsForEquipment(String equipmentId) {
         boolean addMore = true;
         while (addMore) {
@@ -101,8 +105,10 @@ public class EquipmentMenu {
         }
     }
 
+    // Adds a limit for the selected equipment.
     private void addThresholdForEquipment(String equipmentId) {
         if (equipmentService.getEquipmentById(equipmentId) == null) {
+            // Handles illegal argument exception.
             throw new IllegalArgumentException("Equipment not found: " + equipmentId);
         }
 
@@ -113,6 +119,7 @@ public class EquipmentMenu {
         boolean active = askBoolean("Active status (true/false)");
 
         if (active && hasActiveThresholdForMetric(equipmentId, metric)) {
+            // Handles illegal argument exception.
             throw new IllegalArgumentException(
                     "An active threshold already exists for equipment " + equipmentId
                             + " and metric " + metric.name());
@@ -123,6 +130,7 @@ public class EquipmentMenu {
         System.out.println("Threshold saved: " + threshold.getId());
     }
 
+    // Checks whether an active limit exists for this metric.
     private boolean hasActiveThresholdForMetric(String equipmentId, Metric metric) {
         for (Threshold existing : thresholdRepository.getActiveThresholdsByEquipmentId(equipmentId)) {
             if (existing.getMetric() == metric) {
@@ -132,6 +140,7 @@ public class EquipmentMenu {
         return false;
     }
 
+    // Asks the user for threshold id.
     private String askThresholdId() {
         while (true) {
             String id = ask("Threshold id (TH-...)");
@@ -147,6 +156,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user for metric.
     private Metric askMetric() {
         Metric[] metrics = Metric.values();
         System.out.println("Metrics:");
@@ -166,6 +176,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user a yes-or-no question.
     private boolean askYesNo(String label) {
         while (true) {
             String input = ask(label).toLowerCase();
@@ -179,8 +190,9 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user for equipment type.
     private Equipment askEquipmentType(String id, String installationId,
-                                       boolean status, String lastMaintenanceDate) {
+            boolean status, String lastMaintenanceDate) {
         while (true) {
             System.out.println("Equipment types:");
             System.out.println("  1. Battery");
@@ -190,10 +202,13 @@ public class EquipmentMenu {
 
             switch (type) {
                 case "1":
+                    // Asks the user for battery.
                     return askBattery(id, installationId, status, lastMaintenanceDate);
                 case "2":
+                    // Asks the user for panel.
                     return askPanel(id, installationId, status, lastMaintenanceDate);
                 case "3":
+                    // Asks the user for inverter.
                     return askInverter(id, installationId, status, lastMaintenanceDate);
                 default:
                     System.out.println("Invalid type, try again.");
@@ -201,8 +216,9 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user for battery.
     private Battery askBattery(String id, String installationId,
-                               boolean status, String lastMaintenanceDate) {
+            boolean status, String lastMaintenanceDate) {
         double capacity = askDouble("Capacity");
         double normalVoltage = askDouble("Normal voltage");
         double maxChargeCurrent = askDouble("Max charge current");
@@ -213,13 +229,15 @@ public class EquipmentMenu {
         double stateOfHealth = askDouble("State of health");
         double temperature = askDouble("Temperature");
 
+        // Handles battery.
         return new Battery(id, installationId, status, lastMaintenanceDate,
                 capacity, normalVoltage, maxChargeCurrent, maxDischargeCurrent,
                 depthOfDischarge, cycleCount, maxCycleCount, stateOfHealth, temperature);
     }
 
+    // Asks the user for panel.
     private Panel askPanel(String id, String installationId,
-                           boolean status, String lastMaintenanceDate) {
+            boolean status, String lastMaintenanceDate) {
         double ratedPowerW = askDouble("Rated power (W)");
         String panelType = ask("Panel type");
         double voltageVmp = askDouble("Voltage Vmp");
@@ -229,13 +247,15 @@ public class EquipmentMenu {
         double efficiency = askDouble("Efficiency");
         double tilt = askDouble("Tilt");
 
+        // Handles panel.
         return new Panel(id, installationId, status, lastMaintenanceDate,
                 ratedPowerW, panelType, voltageVmp, currentImp,
                 openCircuitVoltage, shortCircuitCurrent, efficiency, tilt);
     }
 
+    // Asks the user for inverter.
     private Inverter askInverter(String id, String installationId,
-                                 boolean status, String lastMaintenanceDate) {
+            boolean status, String lastMaintenanceDate) {
         String inverterType = ask("Inverter type");
         double ratedPowerKw = askDouble("Rated power (kW)");
         double maxInputVoltage = askDouble("Max input voltage");
@@ -244,9 +264,12 @@ public class EquipmentMenu {
         double efficiency = askDouble("Efficiency");
         double frequencyHz = askDouble("Frequency (Hz)");
 
-        return new Inverter(id, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw, maxInputVoltage, maxInputCurrent,outputVoltage, efficiency, frequencyHz);
+        // Handles inverter.
+        return new Inverter(id, installationId, status, lastMaintenanceDate, inverterType, ratedPowerKw,
+                maxInputVoltage, maxInputCurrent, outputVoltage, efficiency, frequencyHz);
     }
 
+    // Finds or returns equipment by id.
     private void findEquipmentById() {
         String id = ask("Equipment id (EQ-...)");
         Equipment equipment = equipmentService.getEquipmentById(id);
@@ -257,6 +280,7 @@ public class EquipmentMenu {
         System.out.println("Equipment found: " + describe(equipment));
     }
 
+    // Removes equipment.
     private void removeEquipment() {
         String id = ask("Equipment id (EQ-...)");
         if (equipmentService.getEquipmentById(id) == null) {
@@ -267,6 +291,7 @@ public class EquipmentMenu {
         System.out.println("Equipment removed.");
     }
 
+    // Shows the equipment list.
     private void printEquipments(ArrayList<Equipment> equipments) {
         if (equipments.isEmpty()) {
             System.out.println("No equipment found.");
@@ -277,8 +302,10 @@ public class EquipmentMenu {
         }
     }
 
+    // Creates a short description of the item.
     private String describe(Equipment equipment) {
-        return equipment.getId() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: " + equipment.getLastMaintenanceDate();
+        return equipment.getId() + ", Status: " + equipment.isStatus() + ", Last Maintenance Date: "
+                + equipment.getLastMaintenanceDate();
     }
 
     // ---------- Input helpers ----------
@@ -288,6 +315,7 @@ public class EquipmentMenu {
         return scanner.nextLine().trim();
     }
 
+    // Asks the user to enter a whole number.
     private int askInt(String label) {
         while (true) {
             try {
@@ -298,6 +326,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user to enter a decimal number.
     private double askDouble(String label) {
         while (true) {
             try {
@@ -308,6 +337,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user to enter yes or no.
     private boolean askBoolean(String label) {
         while (true) {
             String input = ask(label);
@@ -321,6 +351,7 @@ public class EquipmentMenu {
         }
     }
 
+    // Asks the user for equipment id.
     private String askEquipmentId() {
         while (true) {
             String id = ask("Equipment id (EQ-...)");
@@ -335,11 +366,13 @@ public class EquipmentMenu {
             return id;
         }
     }
+
+    // Handles equipment exists.
     private boolean equipmentExists(String id) {
-    try {
-        return equipmentService.getEquipmentById(id) != null;
-    } catch (SolarException exception) {
-        return false;
-    }
+        try {
+            return equipmentService.getEquipmentById(id) != null;
+        } catch (SolarException exception) {
+            return false;
+        }
     }
 }

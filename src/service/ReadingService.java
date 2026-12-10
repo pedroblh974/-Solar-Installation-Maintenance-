@@ -20,6 +20,7 @@ public class ReadingService {
     private AnomalyService AnomalyService;
     private String lastAnomalyCheckResult = "";
 
+//Creates a new ReadingService object.
     public ReadingService(ReadingRepository readingRepository, ThresholdRepository thresholdRepository,EquipmentRepository equipmentRepository,AnomalyService anomalyService) {
     this.readingRepository = readingRepository;
     this.thresholdRepository = thresholdRepository;
@@ -28,11 +29,14 @@ public class ReadingService {
 }
 
     
+//Adds a new reading.
     public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
                               String dateTime, String operator) {
+//Adds a new reading.
         return addReading(id, equipmentId, metric, valueText, dateTime, "", operator);
     }
 
+//Adds a new reading.
     public Reading addReading(String id, String equipmentId, Metric metric, String valueText,
                               String dateTime, String source, String operator) {
         requireEquipmentExists(equipmentId);
@@ -41,10 +45,12 @@ public class ReadingService {
         try {
             reading = Reading.of(id, equipmentId, metric, valueText, dateTime, source, operator);
         } catch (IllegalArgumentException exception) {
+//Handles invalid reading exception.
             throw new InvalidReadingException(exception.getMessage());
         }
 
         if (readingRepository.getReadingById(reading.getId()) != null) {
+//Handles duplicate id exception.
             throw new DuplicateIdException(reading.getId());
         }
 
@@ -57,6 +63,7 @@ public class ReadingService {
         return reading;
     }
 
+//Gets the values stored in this object.
     public String getLastAnomalyCheckResult() {
         return lastAnomalyCheckResult;
     }
@@ -64,6 +71,7 @@ public class ReadingService {
     public Reading getReadingById(String id) {
         Reading reading = readingRepository.getReadingById(id);
         if (reading == null) {
+//Handles invalid reading exception.
             throw new InvalidReadingException("Unknown reading id: " + id);
         }
         return reading;
@@ -96,13 +104,16 @@ public class ReadingService {
         return triggered;
     }
 
+//Removes a reading.
     public void removeReading(String id) {
         getReadingById(id);
         readingRepository.removeReadingById(id);
     }
 
+//Checks that the equipment exists.
     private void requireEquipmentExists(String equipmentId) {
         if (equipmentId == null || equipmentRepository.getEquipmentById(equipmentId) == null) {
+//Handles unknown equipment exception.
             throw new UnknownEquipmentException(equipmentId);
         }
     }

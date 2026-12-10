@@ -13,11 +13,13 @@ public enum Metric {
     private final String label;
     private final Unit unit;
 
+//Creates a new Metric object.
     Metric(String label, Unit unit) {
         this.label = label;
         this.unit = unit;
     }
 
+//Gets the values stored in this object.
     public String getLabel() {
         return label;
     }
@@ -27,6 +29,7 @@ public enum Metric {
     }
 
     @Override
+//Returns a text description of this object.
     public String toString() {
         return label + " (" + unit.getSymbol() + ")";
     }

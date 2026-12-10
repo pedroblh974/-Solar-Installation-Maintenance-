@@ -18,11 +18,9 @@ public class MainMenu {
     private final MaintenanceService maintenanceService;
     private final ThresholdRepository thresholdRepository;
 
-    public MainMenu(InstallationService installationService,
-            EquipmentService equipmentService,
-            ReadingService readingService,
-            AnomalyService anomalyService,
-            MaintenanceService maintenanceService,
+    // Creates a new MainMenu object.
+    public MainMenu(InstallationService installationService, EquipmentService equipmentService,
+            ReadingService readingService, AnomalyService anomalyService, MaintenanceService maintenanceService,
             ThresholdRepository thresholdRepository) {
 
         scanner = new Scanner(System.in);
@@ -34,14 +32,14 @@ public class MainMenu {
         this.thresholdRepository = thresholdRepository;
     }
 
+    // Starts the main menu.
     public void start() {
 
         ReadingMenu readingMenu = new ReadingMenu(scanner, readingService);
         AnomalyMenu anomalyMenu = new AnomalyMenu(scanner, anomalyService);
-        
+
         MaintenanceMenu maintenanceMenu = new MaintenanceMenu(
-                scanner, maintenanceService, anomalyService
-        );
+                scanner, maintenanceService, anomalyService);
 
         while (true) {
 
@@ -60,9 +58,11 @@ public class MainMenu {
             switch (choice) {
 
                 case "1":
+                    // Handles installation menu.
                     new InstallationMenu(scanner, installationService).run();
                     break;
                 case "2":
+                    // Handles equipment menu.
                     new EquipmentMenu(scanner, equipmentService, thresholdRepository).run();
                     break;
 
@@ -71,21 +71,20 @@ public class MainMenu {
                     break;
 
                 case "4":
-                     anomalyMenu.run();
-                     break;
+                    anomalyMenu.run();
+                    break;
 
                 case "5":
-                      maintenanceMenu.run();
-                     break;
-               case "6":
+                    maintenanceMenu.run();
+                    break;
+                case "6":
+                    // Handles demo scenario.
                     new DemoScenario(
                             installationService,
                             equipmentService,
                             readingService,
                             anomalyService,
-                            maintenanceService,
-                            thresholdRepository
-                    ).run();
+                            maintenanceService, thresholdRepository).run();
                     break;
 
                 case "0":

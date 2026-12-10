@@ -13,10 +13,12 @@ public class ThresholdRepository {
     private final ArrayList<Threshold> thresholds = new ArrayList<>();
     private final FileStorage storage;
 
+    // Creates a new ThresholdRepository object.
     public ThresholdRepository() {
         storage = null;
     }
 
+    // Creates a new ThresholdRepository object.
     public ThresholdRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
@@ -28,14 +30,17 @@ public class ThresholdRepository {
                         FileStorage.parseDouble(fields.get(4), "maximum threshold", FILE_NAME),
                         FileStorage.parseBoolean(fields.get(5), "active status", FILE_NAME)));
             } catch (IllegalArgumentException exception) {
+                // Handles illegal state exception.
                 throw new IllegalStateException("Invalid threshold record in " + FILE_NAME,
                         exception);
             }
         }
     }
 
+    // Adds threshold.
     public void addThreshold(Threshold threshold) {
         if (getThresholdById(threshold.getId()) != null) {
+            // Handles duplicate id exception.
             throw new DuplicateIdException(threshold.getId());
         }
         thresholds.add(threshold);
@@ -47,6 +52,7 @@ public class ThresholdRepository {
         }
     }
 
+    // Gets the values stored in this object.
     public Threshold getThresholdById(String id) {
         for (Threshold threshold : thresholds) {
             if (threshold.getId().equals(id)) {
@@ -70,6 +76,7 @@ public class ThresholdRepository {
         return result;
     }
 
+    // Finds or returns .
     public Threshold find(String equipmentId, Metric metric) {
         for (Threshold threshold : thresholds) {
             if (threshold.getEquipmentId().equals(equipmentId)
@@ -90,6 +97,7 @@ public class ThresholdRepository {
         return result;
     }
 
+    // Removes threshold by id.
     public void removeThresholdById(String id) {
         Threshold threshold = getThresholdById(id);
         if (threshold != null) {
@@ -104,6 +112,7 @@ public class ThresholdRepository {
         }
     }
 
+    // Saves the changes.
     public void saveChanges() {
         if (storage == null) {
             return;

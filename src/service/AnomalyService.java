@@ -23,6 +23,7 @@ public class AnomalyService {
     private final ReadingRepository readingRepository;
     private final EquipmentRepository equipmentRepository;
 
+//Creates a new AnomalyService object.
     public AnomalyService(AnomalyRepository anomalyRepository,
             ThresholdRepository thresholdRepository,
             ReadingRepository readingRepository,
@@ -33,14 +34,17 @@ public class AnomalyService {
         this.equipmentRepository = equipmentRepository;
     }
 
+//Checks a reading against its limits.
     public String checkReading(String readingId) {
         Reading reading = readingRepository.getReadingById(readingId);
         if (reading == null) {
+//Handles invalid reading exception.
             throw new InvalidReadingException("Unknown reading id: " + readingId);
         }
 
         Equipment equipment = equipmentRepository.getEquipmentById(reading.getEquipmentId());
         if (equipment == null) {
+//Handles unknown equipment exception.
             throw new UnknownEquipmentException(reading.getEquipmentId());
         }
 
@@ -86,24 +90,30 @@ public class AnomalyService {
 
 
 
+//Adds a new anomaly.
     public void addAnomaly(Anomaly anomaly) {
         if (anomaly == null) {
+//Handles invalid anomaly exception.
             throw new InvalidAnomalyException("Anomaly cannot be null");
         }
         if (anomalyRepository.getAnomalyById(anomaly.getId()) != null) {
+//Handles duplicate id exception.
             throw new DuplicateIdException(anomaly.getId());
         }
         anomalyRepository.addAnomaly(anomaly);
     }
 
+//Gets the values stored in this object.
     public Anomaly getAnomalyById(String id) {
         Anomaly anomaly = anomalyRepository.getAnomalyById(id);
         if (anomaly == null) {
+//Handles unknown anomaly exception.
             throw new UnknownAnomalyException(id);
         }
         return anomaly;
     }
 
+//Handles close anomaly.
     public void closeAnomaly(String id, String closureDate) {
         Anomaly anomaly = getAnomalyById(id);
         anomaly.close(closureDate);

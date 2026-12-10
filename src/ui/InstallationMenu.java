@@ -13,11 +13,13 @@ public class InstallationMenu {
     private final Scanner scanner;
     private final InstallationService installationService;
 
+    // Creates a new InstallationMenu object.
     public InstallationMenu(Scanner scanner, InstallationService installationService) {
         this.scanner = scanner;
         this.installationService = installationService;
     }
 
+    // Runs this menu.
     public void run() {
         boolean back = false;
         while (!back) {
@@ -58,6 +60,7 @@ public class InstallationMenu {
         }
     }
 
+    // Shows the menu options.
     private void printMenu() {
         System.out.println();
         System.out.println("=== Installations ===");
@@ -71,6 +74,7 @@ public class InstallationMenu {
         System.out.print("Your choice: ");
     }
 
+    // Adds a new installation.
     private void addInstallation() {
         String id = askInstallationId();
         String name = ask("Installation name");
@@ -81,26 +85,31 @@ public class InstallationMenu {
         installationService.addInstallation(installation);
     }
 
+    // Finds or returns installation by id.
     private void findInstallationById() {
         String id = ask("Installation id (INS-...)");
         System.out.println(format(installationService.getInstallationById(id)));
     }
 
+    // Removes installation.
     private void removeInstallation() {
         String id = ask("Installation id (INS-...)");
         installationService.removeInstallationById(id);
     }
 
+    // Activates the installation.
     private void activateInstallation() {
         String id = ask("Installation id (INS-...)");
         installationService.activateInstallation(id);
     }
 
+    // Deactivates the installation.
     private void deactivateInstallation() {
         String id = ask("Installation id (INS-...)");
         installationService.desactivateInstallation(id);
     }
 
+    // Shows the installation list.
     private void printInstallations(Collection<Installation> installations) {
         if (installations.isEmpty()) {
             System.out.println("No installations found.");
@@ -111,6 +120,7 @@ public class InstallationMenu {
         }
     }
 
+    // Formats the value for display.
     private String format(Installation installation) {
         return installation.getId() + ": " + installation.getName()
                 + ", Capacity: " + installation.getCapacity()
@@ -118,6 +128,7 @@ public class InstallationMenu {
                 + ", Status: " + installation.isStatus();
     }
 
+    // Asks the user for installation id.
     private String askInstallationId() {
         while (true) {
             String id = ask("Installation id (INS-...)");
@@ -140,6 +151,7 @@ public class InstallationMenu {
         }
     }
 
+    // Asks the user for capacity.
     private double askCapacity() {
         while (true) {
             String input = ask("Installation capacity");
@@ -155,6 +167,7 @@ public class InstallationMenu {
         }
     }
 
+    // Asks the user to enter a value.
     private String ask(String label) {
         System.out.print(label + ": ");
         return scanner.nextLine().trim();

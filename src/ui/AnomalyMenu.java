@@ -12,11 +12,13 @@ public class AnomalyMenu {
     private final Scanner scanner;
     private final AnomalyService anomalyService;
 
+    // Creates a new AnomalyMenu object.
     public AnomalyMenu(Scanner scanner, AnomalyService anomalyService) {
         this.scanner = scanner;
         this.anomalyService = anomalyService;
     }
 
+    // Runs this menu.
     public void run() {
         boolean back = false;
         while (!back) {
@@ -45,6 +47,7 @@ public class AnomalyMenu {
         }
     }
 
+    // Shows the menu options.
     private void printMenu() {
         System.out.println();
         System.out.println("=== Anomalies ===");
@@ -55,6 +58,7 @@ public class AnomalyMenu {
         System.out.print("Your choice: ");
     }
 
+    // Checks a reading against its limits.
     private void checkReading() {
         String readingId = askReadingId();
         String result = anomalyService.checkReading(readingId);
@@ -65,6 +69,7 @@ public class AnomalyMenu {
         }
     }
 
+    // Shows the anomalies.
     private void printAnomalies(ArrayList<Anomaly> anomalies) {
         if (anomalies.isEmpty()) {
             System.out.println("No anomalies found.");
@@ -75,11 +80,13 @@ public class AnomalyMenu {
         }
     }
 
+    // Asks the user to enter a value.
     private String ask(String label) {
         System.out.print(label + ": ");
         return scanner.nextLine().trim();
     }
 
+    // Asks the user for reading id.
     private String askReadingId() {
         while (true) {
             String input = ask("Reading id (RD-...)");

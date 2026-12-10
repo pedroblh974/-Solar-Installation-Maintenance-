@@ -16,15 +16,18 @@ public class EquipmentRepository {
     private final ArrayList<Equipment> equipmentList = new ArrayList<>();
     private final FileStorage storage;
 
+//Creates a new EquipmentRepository object.
     public EquipmentRepository() {
         storage = null;
     }
 
+//Creates a new EquipmentRepository object.
     public EquipmentRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
 
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
             if (fields.size() < 7) {
+//Handles illegal state exception.
                 throw new IllegalStateException(
                         "Invalid equipment record in " + FILE_NAME);
             }
@@ -34,6 +37,7 @@ public class EquipmentRepository {
 
                 for (Equipment e : equipmentList) {
                     if (e.getId().equals(equipment.getId())) {
+//Handles illegal state exception.
                         throw new IllegalStateException(
                                 "Duplicate equipment id in " + FILE_NAME
                                 + ": " + equipment.getId());
@@ -43,18 +47,22 @@ public class EquipmentRepository {
                 equipmentList.add(equipment);
 
             } catch (IllegalArgumentException exception) {
+//Handles illegal state exception.
                 throw new IllegalStateException("Invalid equipment record in " + FILE_NAME, exception);
             }
         }
     }
 
+//Adds new equipment.
     public void addEquipment(Equipment equipment) {
         if (equipment == null) {
+//Handles illegal argument exception.
             throw new IllegalArgumentException("Equipment cannot be null");
         }
 
         for (Equipment e : equipmentList) {
             if (e.getId().equals(equipment.getId())) {
+//Handles duplicate id exception.
                 throw new DuplicateIdException(equipment.getId());
             }
         }
@@ -69,6 +77,7 @@ public class EquipmentRepository {
         }
     }
 
+//Gets the values stored in this object.
     public Equipment getEquipmentById(String id) {
         for (Equipment equipment : equipmentList) {
             if (equipment.getId().equals(id)) {
@@ -76,6 +85,7 @@ public class EquipmentRepository {
             }
         }
 
+//Handles unknown equipment exception.
         throw new UnknownEquipmentException(id);
     }
 
@@ -83,6 +93,7 @@ public class EquipmentRepository {
         return equipmentList;
     }
 
+//Removes equipment using its ID.
     public void removeEquipmentById(String id) {
         Equipment equipment = getEquipmentById(id);
 
@@ -97,6 +108,7 @@ public class EquipmentRepository {
         }
     }
 
+//Saves the changes.
     public void saveChanges() {
         if (storage == null) {
             return;
@@ -111,6 +123,7 @@ public class EquipmentRepository {
         storage.writeRecords(FILE_NAME, records);
     }
 
+//Handles write equipment.
     private static ArrayList<String> writeEquipment(Equipment equipment) {
         ArrayList<String> fields = new ArrayList<>();
 
@@ -155,6 +168,7 @@ public class EquipmentRepository {
             fields.add(Double.toString(battery.getTemperature()));
 
         } else {
+//Handles illegal argument exception.
             throw new IllegalArgumentException(
                     "Unsupported equipment class: "
                     + equipment.getClass().getName());
@@ -163,6 +177,7 @@ public class EquipmentRepository {
         return fields;
     }
 
+//Handles read equipment.
     private static Equipment readEquipment(ArrayList<String> fields) {
         String location = FILE_NAME;
 
@@ -192,12 +207,15 @@ public class EquipmentRepository {
             type = fields.get(4);
             offset = 5;
         } else {
+//Handles illegal state exception.
             throw new IllegalStateException("Invalid equipment record format in " + FILE_NAME);
         }
 
+//Handles switch.
         return switch (type) {
             case "INVERTER" -> {
                 if (fields.size() == offset + 7) {
+//Handles inverter.
                     yield new Inverter(id, name, installationId, status, lastMaintenanceDate,
                             fields.get(offset),
                             FileStorage.parseDouble(fields.get(offset + 1), "rated power", location),
@@ -208,6 +226,7 @@ public class EquipmentRepository {
                             FileStorage.parseDouble(fields.get(offset + 6), "frequency", location));
                 }
                 FileStorage.requireFieldCount(fields, offset + 8, location);
+//Handles inverter.
                 yield new Inverter(id, name, installationId, status, lastMaintenanceDate,
                         fields.get(offset),
                         FileStorage.parseDouble(fields.get(offset + 1), "rated power", location),
@@ -221,6 +240,7 @@ public class EquipmentRepository {
 
             case "PANEL" -> {
                 FileStorage.requireFieldCount(fields, offset + 8, location);
+//Handles panel.
                 yield new Panel(id, name, installationId, status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(offset), "rated power", location),
                         fields.get(offset + 1),
@@ -234,6 +254,7 @@ public class EquipmentRepository {
 
             case "BATTERY" -> {
                 FileStorage.requireFieldCount(fields, offset + 9, location);
+//Handles battery.
                 yield new Battery(id, name, installationId, status, lastMaintenanceDate,
                         FileStorage.parseDouble(fields.get(offset), "capacity", location),
                         FileStorage.parseDouble(fields.get(offset + 1), "normal voltage", location),

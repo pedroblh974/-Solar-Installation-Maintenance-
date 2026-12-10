@@ -13,10 +13,12 @@ public class InstallationRepository {
     private final ArrayList<Installation> installations = new ArrayList<>();
     private final FileStorage storage;
 
+//Creates a new InstallationRepository object.
     public InstallationRepository() {
         storage = null;
     }
 
+//Creates a new InstallationRepository object.
     public InstallationRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
@@ -29,15 +31,18 @@ public class InstallationRepository {
                         FileStorage.parseBoolean(fields.get(4), "status", FILE_NAME));
                 installations.add(installation);
             } catch (IllegalArgumentException exception) {
+//Handles illegal state exception.
                 throw new IllegalStateException(
                         "Invalid installation record in " + FILE_NAME, exception);
             }
         }
     }
 
+//Adds a new installation.
     public void addInstallation(Installation installation) {
         for (Installation i : installations) {
             if (i.getId().equals(installation.getId())) {
+//Handles duplicate id exception.
                 throw new DuplicateIdException(installation.getId());
             }
         }
@@ -51,12 +56,14 @@ public class InstallationRepository {
         }
     }
 
+//Gets the values stored in this object.
     public Installation getInstallationById(String id) {
         for (Installation installation : installations) {
             if (installation.getId().equals(id)) {
                 return installation;
             }
         }
+//Handles unknown installation exception.
         throw new UnknownInstallationException(id);
     }
 
@@ -64,6 +71,7 @@ public class InstallationRepository {
         return installations;
     }
 
+//Removes an installation using its ID.
     public void removeInstallationById(String id) {
         Installation installation = getInstallationById(id);
         int index = installations.indexOf(installation);
@@ -77,6 +85,7 @@ public class InstallationRepository {
         }
     }
 
+//Saves the changes.
     public void saveChanges() {
         if (storage == null) {
             return;

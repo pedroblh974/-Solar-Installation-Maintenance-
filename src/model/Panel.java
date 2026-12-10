@@ -11,11 +11,12 @@ public class Panel extends Equipment {
     private double efficiency;
     private double tilt;
 
+    // Creates a new Panel object.
     public Panel(String id, String name, String installationId, boolean status,
-                 String lastMaintenanceDate, double ratedPowerW, String type,
-                 double voltageVmp, double currentImp, double openCircuitVoltage,
-                 double shortCircuitCurrent, double efficiency, double tilt) {
-         super(id, name, installationId, status, lastMaintenanceDate);
+            String lastMaintenanceDate, double ratedPowerW, String type,
+            double voltageVmp, double currentImp, double openCircuitVoltage,
+            double shortCircuitCurrent, double efficiency, double tilt) {
+        super(id, name, installationId, status, lastMaintenanceDate);
         this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
         this.type = DomainValidation.requireText(type, "Panel Type");
         this.voltageVmp = DomainValidation.requirePositive(voltageVmp, "Voltage Vmp");
@@ -26,19 +27,22 @@ public class Panel extends Equipment {
         this.tilt = DomainValidation.requireInRange(tilt, 0, 90, "Tilt");
     }
 
+    // Creates a new Panel object.
     public Panel(String id, String installationId, boolean status, String lastMaintenanceDate,
-                double ratedPowerW, String type, double voltageVmp, double currentImp,
-                double openCircuitVoltage, double shortCircuitCurrent,
-                double efficiency, double tilt) {
+            double ratedPowerW, String type, double voltageVmp, double currentImp,
+            double openCircuitVoltage, double shortCircuitCurrent,
+            double efficiency, double tilt) {
         this(id, id, installationId, status, lastMaintenanceDate, ratedPowerW, type,
-               voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent,
-               efficiency, tilt);
+                voltageVmp, currentImp, openCircuitVoltage, shortCircuitCurrent,
+                efficiency, tilt);
     }
 
+    // Gets the values stored in this object.
     public double getRatedPowerW() {
         return ratedPowerW;
     }
 
+    // Sets the values stored in this object.
     public void setRatedPowerW(double ratedPowerW) {
         this.ratedPowerW = DomainValidation.requirePositive(ratedPowerW, "Rated Power");
     }
@@ -99,18 +103,19 @@ public class Panel extends Equipment {
         this.tilt = DomainValidation.requireInRange(tilt, 0, 90, "Tilt");
     }
 
+    // Calculates the maximum power.
     public double calculateMaximumPower() {
         return voltageVmp * currentImp;
     }
 
     public boolean isEfficiencyAcceptable(double minimumEfficiency) {
-        DomainValidation.requireInRange( minimumEfficiency, 0, 100, "Minimum Efficiency");
+        DomainValidation.requireInRange(minimumEfficiency, 0, 100, "Minimum Efficiency");
 
         return efficiency >= minimumEfficiency;
     }
 
     public boolean isVoltageCompatible(double maxVoltage) {
-        DomainValidation.requirePositive( maxVoltage, "Maximum Voltage");
+        DomainValidation.requirePositive(maxVoltage, "Maximum Voltage");
         return openCircuitVoltage <= maxVoltage;
     }
 }

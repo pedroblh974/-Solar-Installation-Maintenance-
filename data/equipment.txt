@@ -1,0 +1,1 @@
+EQ-INV-001|Demo inverter|INS-DEMO-1|false|2026-01-10|INVERTER|Hybrid|10.0|600.0|25.0|230.0|98.0|50.0|3

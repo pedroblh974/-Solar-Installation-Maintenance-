@@ -15,11 +15,13 @@ public class ReadingMenu {
     private final Scanner scanner;
     private final ReadingService readingService;
 
+//Creates a new ReadingMenu object.
     public ReadingMenu(Scanner scanner, ReadingService readingService) {
         this.scanner = scanner;
         this.readingService = readingService;
     }
 
+//Runs this menu.
     public void run() {
         boolean back = false;
         while (!back) {
@@ -57,6 +59,7 @@ public class ReadingMenu {
         }
     }
 
+//Shows the menu options.
     private void printMenu() {
         System.out.println();
         System.out.println("=== Readings ===");
@@ -70,6 +73,7 @@ public class ReadingMenu {
         System.out.print("Your choice: ");
     }
 
+//Adds a new reading.
     private void addReading() {
         String id = askReadingId();
         String equipmentId = askEquipmentId();
@@ -92,28 +96,33 @@ public class ReadingMenu {
         }
     }
 
+//Finds or returns  reading by id.
     private void findReadingById() {
         String id = ask("Reading id");
         System.out.println(readingService.getReadingById(id));
     }
 
+//Handles list by equipment.
     private void listByEquipment() {
         String equipmentId = ask("Equipment id (EQ-...)");
         printReadings(readingService.getReadingsByEquipment(equipmentId));
     }
 
+//Handles list by equipment and metric.
     private void listByEquipmentAndMetric() {
         String equipmentId = ask("Equipment id (EQ-...)");
         Metric metric = askMetric();
         printReadings(readingService.getReadingsByEquipmentAndMetric(equipmentId, metric));
     }
 
+//Removes a reading.
     private void removeReading() {
         String id = ask("Reading id");
         readingService.removeReading(id);
         System.out.println("Reading removed.");
     }
 
+//Shows the readings.
     private void printReadings(ArrayList<Reading> readings) {
         if (readings.isEmpty()) {
             System.out.println("No readings found.");
@@ -124,6 +133,7 @@ public class ReadingMenu {
         }
     }
 
+//Asks the user for  metric.
     private Metric askMetric() {
         Metric[] metrics = Metric.values();
         System.out.println("Metrics:");
@@ -144,10 +154,12 @@ public class ReadingMenu {
         }
     }
 
+//Asks the user to enter a value.
     private String ask(String label) {
         System.out.print(label + ": ");
         return scanner.nextLine().trim();
     }
+//Asks the user for  reading id.
     private String askReadingId() {
     while (true) {
         String id = ask("Reading id (RD-...)");
@@ -163,6 +175,7 @@ public class ReadingMenu {
         return id;
     }
 }
+//Asks the user for  equipment id.
 private String askEquipmentId() {
     while (true) {
         String id = ask("Equipment id (EQ-...)");

@@ -25,6 +25,7 @@ public class DemoScenario {
     private final ThresholdRepository thresholdRepository;
     private boolean lastReadingWasNew;
 
+    // Creates a new DemoScenario object.
     public DemoScenario(InstallationService installationService,
             EquipmentService equipmentService,
             ReadingService readingService,
@@ -39,6 +40,7 @@ public class DemoScenario {
         this.thresholdRepository = thresholdRepository;
     }
 
+    // Runs this menu.
     public void run() {
         System.out.println("\n=== RUNNING DEMO SCENARIO ===");
         try {
@@ -56,9 +58,9 @@ public class DemoScenario {
             String equipmentId = "EQ-INV-001";
             Inverter inverter;
             try {
-                model.Equipment existingEquipment
-                        = equipmentService.getEquipmentById(equipmentId);
+                model.Equipment existingEquipment = equipmentService.getEquipmentById(equipmentId);
                 if (!(existingEquipment instanceof Inverter)) {
+                    // Handles illegal argument exception.
                     throw new IllegalArgumentException(
                             "Demo equipment ID already belongs to another equipment type.");
                 }
@@ -83,8 +85,7 @@ public class DemoScenario {
             }
 
             String thresholdId = "TH-DEMO-TEMP";
-            Threshold threshold
-                    = thresholdRepository.find(equipmentId, Metric.TEMPERATURE);
+            Threshold threshold = thresholdRepository.find(equipmentId, Metric.TEMPERATURE);
             if (threshold != null
                     && (!threshold.isActive()
                             || threshold.getMinValue() != 30.0
@@ -147,8 +148,9 @@ public class DemoScenario {
         }
     }
 
+    // Adds a new reading.
     private Reading addReading(String id, String equipmentId, Metric metric,
-                               String value, String dateTime) {
+            String value, String dateTime) {
         for (Reading reading : readingService.getAllReadings()) {
             if (reading.getId().equals(id)) {
                 lastReadingWasNew = false;
@@ -173,6 +175,7 @@ public class DemoScenario {
         }
     }
 
+    // Shows the result of the anomaly check.
     private void printAnomalyResult(Reading reading) {
         if (lastReadingWasNew) {
             System.out.println(readingService.getLastAnomalyCheckResult());

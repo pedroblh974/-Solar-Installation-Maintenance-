@@ -12,6 +12,7 @@ public class Intervention implements Identifiable {
     private String partsReplaced = "/";
     private String cost;
 
+//Creates a new Intervention object.
     public Intervention(String id, String anomalyId, String technician, String startDate) {
         this.id = DomainValidation.requireText(id, "Id");
         this.anomalyId = DomainValidation.requireText(anomalyId, "anomaly id");
@@ -24,6 +25,7 @@ public class Intervention implements Identifiable {
     }
 
     @Override
+//Gets the values stored in this object.
     public String getId() {
         return id;
     }
@@ -60,6 +62,7 @@ public class Intervention implements Identifiable {
         return cost;
     }
 
+//Sets the values stored in this object.
     public void setReport(String type, String description, String partsReplaced,
             String cost, String endDate) {
         this.type = DomainValidation.requireText(type, "type");
@@ -77,6 +80,7 @@ public class Intervention implements Identifiable {
     }
 
     @Override
+//Checks whether two objects are equal.
     public boolean equals(Object other) {
         if (this == other) {
             return true;
@@ -89,11 +93,13 @@ public class Intervention implements Identifiable {
     }
 
     @Override
+//Returns the hash code of this object.
     public int hashCode() {
         return id != null ? id.hashCode() : 0;
     }
 
     @Override
+//Returns a text description of this object.
     public String toString() {
         return "Intervention " + id + " :\n by " + technician + "\nstart date : " + startDate + "    end date : " + endDate + "\ntype : " + type + ", parts replaced : " + partsReplaced + "\ncost : " + cost + "\ndescription : " + description;
     }

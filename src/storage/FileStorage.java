@@ -20,17 +20,20 @@ public final class FileStorage {
 
     private final Path directory;
 
+//Creates a new FileStorage object.
     public FileStorage(Path directory) {
         this.directory = Objects.requireNonNull(directory, "directory")
                 .toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.directory);
         } catch (IOException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException(
                     "Cannot create data directory: " + this.directory, exception);
         }
     }
 
+//Reads records from the file.
     public ArrayList<ArrayList<String>> readRecords(String fileName) {
         List<List<String>> records = readRecords(resolve(fileName));
         ArrayList<ArrayList<String>> result = new ArrayList<>();
@@ -40,6 +43,7 @@ public final class FileStorage {
         return result;
     }
 
+//Writes records to the file.
     public void writeRecords(String fileName, ArrayList<ArrayList<String>> records) {
         ArrayList<List<String>> copy = new ArrayList<>();
         for (ArrayList<String> record : records) {
@@ -48,6 +52,7 @@ public final class FileStorage {
         writeRecords(resolve(fileName), copy);
     }
 
+//Reads records from the file.
     public static List<List<String>> readRecords(Path path) {
         Objects.requireNonNull(path, "path");
         ArrayList<List<String>> records = new ArrayList<>();
@@ -60,6 +65,7 @@ public final class FileStorage {
                 try {
                     records.add(TextCodec.decode(line, file.getFileName() + " line " + lineNumber));
                 } catch (IllegalArgumentException exception) {
+//Handles illegal state exception.
                     throw new IllegalStateException(
                             "Malformed record at " + file + " line " + lineNumber, exception);
                 }
@@ -67,17 +73,20 @@ public final class FileStorage {
         } catch (NoSuchFileException exception) {
             return records;
         } catch (IOException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException("Cannot read data file: " + file, exception);
         }
         return records;
     }
 
+//Writes records to the file.
     public static void writeRecords(Path path, List<List<String>> records) {
         LinkedHashMap<Path, List<List<String>>> files = new LinkedHashMap<>();
         files.put(Objects.requireNonNull(path, "path"), Objects.requireNonNull(records, "records"));
         writeAll(files);
     }
 
+//Writes all records to the files.
     public static void writeAll(Map<Path, List<List<String>>> files) {
         Objects.requireNonNull(files, "files");
         LinkedHashMap<Path, Path> temporaryFiles = new LinkedHashMap<>();
@@ -86,6 +95,7 @@ public final class FileStorage {
                 Path target = entry.getKey().toAbsolutePath().normalize();
                 Path parent = target.getParent();
                 if (parent == null) {
+//Handles illegal argument exception.
                     throw new IllegalArgumentException("Data file must have a parent directory: " + target);
                 }
                 Files.createDirectories(parent);
@@ -108,12 +118,14 @@ public final class FileStorage {
                 move(entry.getValue(), entry.getKey());
             }
         } catch (IOException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException("Cannot write data files", exception);
         } finally {
             for (Path temporary : temporaryFiles.values()) {
                 try {
                     Files.deleteIfExists(temporary);
                 } catch (IOException exception) {
+//Handles illegal state exception.
                     throw new IllegalStateException(
                             "Cannot remove temporary storage file: " + temporary, exception);
                 }
@@ -121,13 +133,16 @@ public final class FileStorage {
         }
     }
 
+//Checks that the record has the expected number of fields.
     public static void requireFieldCount(ArrayList<String> fields, int expected, String location) {
         if (fields.size() != expected) {
+//Handles illegal state exception.
             throw new IllegalStateException("Invalid field count at " + location + ": expected "
                     + expected + ", found " + fields.size());
         }
     }
 
+//Converts the text into a true or false value.
     public static boolean parseBoolean(String text, String fieldName, String location) {
         if ("true".equalsIgnoreCase(text)) {
             return true;
@@ -135,40 +150,49 @@ public final class FileStorage {
         if ("false".equalsIgnoreCase(text)) {
             return false;
         }
+//Handles illegal state exception.
         throw new IllegalStateException("Invalid " + fieldName + " at " + location + ": " + text);
     }
 
+//Converts the text into a decimal number.
     public static double parseDouble(String text, String fieldName, String location) {
         try {
             double value = Double.parseDouble(text);
             if (!Double.isFinite(value)) {
+//Handles number format exception.
                 throw new NumberFormatException("Value must be finite");
             }
             return value;
         } catch (NumberFormatException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException(
                     "Invalid " + fieldName + " at " + location + ": " + text, exception);
         }
     }
 
+//Converts the text into a whole number.
     public static int parseInt(String text, String fieldName, String location) {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException exception) {
+//Handles illegal state exception.
             throw new IllegalStateException(
                     "Invalid " + fieldName + " at " + location + ": " + text, exception);
         }
     }
 
+//Finds the correct file path.
     private Path resolve(String fileName) {
         Objects.requireNonNull(fileName, "fileName");
         Path file = directory.resolve(fileName).normalize();
         if (!directory.equals(file.getParent())) {
+//Handles illegal argument exception.
             throw new IllegalArgumentException("Invalid data file name: " + fileName);
         }
         return file;
     }
 
+//Handles move.
     private static void move(Path temporary, Path target) throws IOException {
         try {
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,

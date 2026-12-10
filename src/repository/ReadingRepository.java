@@ -12,14 +12,17 @@ public class ReadingRepository {
     private final ArrayList<Reading> readings = new ArrayList<>();
     private final FileStorage storage;
 
+//Creates a new ReadingRepository object.
     public ReadingRepository() {
         storage = null;
     }
 
+//Creates a new ReadingRepository object.
     public ReadingRepository(Path dataDirectory) {
         storage = new FileStorage(dataDirectory);
         for (ArrayList<String> fields : storage.readRecords(FILE_NAME)) {
             if (fields.size() != 6 && fields.size() != 7) {
+//Handles illegal state exception.
                 throw new IllegalStateException("Invalid field count at " + FILE_NAME
                         + ": expected 6 or 7, found " + fields.size());
             }
@@ -30,12 +33,14 @@ public class ReadingRepository {
                         fields.get(4), fields.size() == 7 ? fields.get(5) : "",
                         fields.get(fields.size() - 1)));
             } catch (IllegalArgumentException exception) {
+//Handles illegal state exception.
                 throw new IllegalStateException("Invalid reading record in " + FILE_NAME,
                         exception);
             }
         }
     }
 
+//Adds a new reading.
     public void addReading(Reading reading) {
         readings.add(reading);
         try {
@@ -46,6 +51,7 @@ public class ReadingRepository {
         }
     }
 
+//Gets the values stored in this object.
     public Reading getReadingById(String id) {
         for (Reading reading : readings) {
             if (reading.getId().equals(id)) {
@@ -80,6 +86,7 @@ public class ReadingRepository {
         return result;
     }
 
+//Removes  reading by id.
     public void removeReadingById(String id) {
         Reading reading = getReadingById(id);
         if (reading != null) {
@@ -94,6 +101,7 @@ public class ReadingRepository {
         }
     }
 
+//Saves the changes.
     public void saveChanges() {
         if (storage == null) {
             return;

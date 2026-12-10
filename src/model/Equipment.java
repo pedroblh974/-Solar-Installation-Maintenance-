@@ -9,6 +9,8 @@ public abstract class Equipment implements Identifiable {
     protected boolean status;
     protected String lastMaintenanceDate;
 
+
+//Creates a new Equipment object.
     public Equipment(String id, String name, String installationId,
                      boolean status, String lastMaintenanceDate) {
         this.id = DomainValidation.requireEquipmentId(id);
@@ -19,6 +21,7 @@ public abstract class Equipment implements Identifiable {
     }
 
     @Override
+//Gets the values stored in this object.
     public String getId() {
         return id;
     }
@@ -27,6 +30,7 @@ public abstract class Equipment implements Identifiable {
         return name;
     }
 
+//Sets the values stored in this object.
     public void setName(String name) {
         this.name = DomainValidation.requireText(name, "Name");
     }

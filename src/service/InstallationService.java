@@ -7,10 +7,12 @@ import repository.InstallationRepository;
 public class InstallationService {
     private InstallationRepository repository;
 
+//Creates a new InstallationService object.
     public InstallationService(InstallationRepository repository) {
         this.repository = repository;
     }
 
+//Adds a new installation.
     public void addInstallation(Installation installation) {
         if (installation != null && installation.isCapacityValid()) {
             repository.addInstallation(installation);
@@ -20,6 +22,7 @@ public class InstallationService {
         }
     }
 
+//Gets the values stored in this object.
     public Installation getInstallationById(String id) {
         return repository.getInstallationById(id);
     }
@@ -28,6 +31,7 @@ public class InstallationService {
         return repository.getAllInstallations();
     }
 
+//Removes an installation using its ID.
     public void removeInstallationById(String id) {
         Installation installation = repository.getInstallationById(id);
         if (installation != null) {
@@ -38,6 +42,7 @@ public class InstallationService {
         }
     }
 
+//Activates the installation.
 public void activateInstallation(String id) {
         Installation installation = repository.getInstallationById(id);
         if (installation != null) {
@@ -49,6 +54,7 @@ public void activateInstallation(String id) {
         }
     }
 
+//Deactivates the installation.
     public void desactivateInstallation(String id) {
         Installation installation = repository.getInstallationById(id);
         if (installation != null) {
