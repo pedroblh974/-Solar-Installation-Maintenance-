@@ -83,7 +83,8 @@ public class MainMenu {
                             equipmentService,
                             readingService,
                             anomalyService,
-                            maintenanceService
+                            maintenanceService,
+                            thresholdRepository
                     ).run();
                     break;
 
