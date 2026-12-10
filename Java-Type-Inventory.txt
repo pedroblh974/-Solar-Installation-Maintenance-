@@ -1,0 +1,638 @@
+Inspected all 56 `.java` files under `src/`, including every subfolder. No files were changed during the inspection.
+
+Notation: + public, - private, # protected, ~ package-private. `static` and `final` are marked where declared. Methods listed are declared by each type; inherited methods are not repeated. `—` means none.
+
+PACKAGE: model
+
+NAME: Anomaly
+FILE: src/model/Anomaly.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: + status_active: String [static, final]; + status_closed: String [static, final]; - id: String [final]; - equipmentId: String [final]; - readingId: String [final]; - thresholdId: String [final]; - description: String [final]; - detectionDate: String [final]; - closureDate: String; - status: String
+ENUM VALUES: —
+CONSTRUCTORS: + Anomaly(id: String, equipmentId: String, readingId: String, thresholdId: String, description: String, detectionDate: String)
+METHODS: + getId(): String; + getEquipmentId(): String; + getReadingId(): String; + getThresholdId(): String; + getDescription(): String; + getDetectionDate(): String; + getClosureDate(): String; + setClosureDate(date: String): void; + getStatus(): String; + setStatus(status: String): void; + isActive(): boolean; + isSameProblem(equipmentId: String, thresholdId: String): boolean; + close(closureDate: String): void; + equals(other: Object): boolean; + hashCode(): int; + toString(): String
+RELATIONS: Dependency on Identifiable, DomainValidation, AnomalyAlreadyClosedException, ClosureNotAllowedException.
+
+NAME: Battery
+FILE: src/model/Battery.java
+TYPE: class
+EXTENDS: Equipment
+IMPLEMENTS: —
+ATTRIBUTES: - capacity: double; - normalVoltage: double; - maxChargeCurrent: double; - maxDischargeCurrent: double; - depthOfDischarge: double; - cycleCount: int; - maxCycleCount: int; - stateOfHealth: double; - temperature: double
+ENUM VALUES: —
+CONSTRUCTORS: + Battery(id: String, name: String, installationId: String, status: boolean, lastMaintenanceDate: String, capacity: double, normalVoltage: double, maxChargeCurrent: double, maxDischargeCurrent: double, depthOfDischarge: double, cycleCount: int, maxCycleCount: int, stateOfHealth: double, temperature: double); + Battery(id: String, installationId: String, status: boolean, lastMaintenanceDate: String, capacity: double, normalVoltage: double, maxChargeCurrent: double, maxDischargeCurrent: double, depthOfDischarge: double, cycleCount: int, maxCycleCount: int, stateOfHealth: double, temperature: double)
+METHODS: + getCapacity(): double; + setCapacity(capacity: double): void; + getNormalVoltage(): double; + setNormalVoltage(normalVoltage: double): void; + getMaxChargeCurrent(): double; + setMaxChargeCurrent(maxChargeCurrent: double): void; + getMaxDischargeCurrent(): double; + setMaxDischargeCurrent(maxDischargeCurrent: double): void; + getDepthOfDischarge(): double; + setDepthOfDischarge(depthOfDischarge: double): void; + getCycleCount(): int; + setCycleCount(cycleCount: int): void; + getMaxCycleCount(): int; + setMaxCycleCount(maxCycleCount: int): void; + getStateOfHealth(): double; + setStateOfHealth(stateOfHealth: double): void; + getTemperature(): double; + setTemperature(temperature: double): void; + calculateUsableCapacity(): double; + calculateMaxChargePower(): double; + calculateMaxDischargePower(): double; + isCycleLimitReached(): boolean; + calculateRemainingCycles(): int
+RELATIONS: Extends Equipment; dependency on DomainValidation.
+
+NAME: DomainValidation
+FILE: src/model/DomainValidation.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: - DomainValidation()
+METHODS: + static requireText(value: String, fieldName: String): String; + static requireDate(value: String, fieldName: String): String; + static requirePositive(value: String, fieldName: String): double; + static requirePositive(value: double, fieldName: String): double; + static requireNumber(value: String, fieldName: String): double; + static requireInRange(value: double, minimum: double, maximum: double, fieldName: String): double; + static isValidEquipmentId(id: String): boolean; + static isValidAnomalyId(id: String): boolean; + static isValidInterventionId(id: String): boolean; + static isValidReadingId(id: String): boolean; + static isValidInstallationId(id: String): boolean; + static requireAnomalyId(id: String): String; + static requireInterventionId(id: String): String; + static requireInstallationId(id: String): String; + static requireEquipmentId(id: String): String; + static requireReadingId(id: String): String; + static requireValidPhases(phases: int): int
+RELATIONS: None to other project types.
+
+NAME: Equipment
+FILE: src/model/Equipment.java
+TYPE: abstract class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: # id: String; # name: String; # installationId: String; # status: boolean; # lastMaintenanceDate: String
+ENUM VALUES: —
+CONSTRUCTORS: + Equipment(id: String, name: String, installationId: String, status: boolean, lastMaintenanceDate: String)
+METHODS: + getId(): String; + getName(): String; + setName(name: String): void; + getInstallationId(): String; + isStatus(): boolean; + getLastMaintenanceDate(): String; + setStatus(status: boolean): void; + setLastMaintenanceDate(lastMaintenanceDate: String): void
+RELATIONS: Implements Identifiable; dependency on DomainValidation.
+
+NAME: Identifiable
+FILE: src/model/Identifiable.java
+TYPE: interface
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: —
+METHODS: + getId(): String
+RELATIONS: None.
+
+NAME: Installation
+FILE: src/model/Installation.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: - id: String; - name: String; - capacity: double; - location: String; - status: boolean
+ENUM VALUES: —
+CONSTRUCTORS: + Installation(id: String, name: String, capacity: double, location: String)
+METHODS: + getId(): String; + setId(id: String): void; + getName(): String; + setName(name: String): void; + getCapacity(): double; + setCapacity(capacity: double): void; + getLocation(): String; + setLocation(location: String): void; + setStatus(status: boolean): void; + activateInstallation(): void; + desactivateInstallation(): void; + isCapacityValid(): boolean; + isStatus(): boolean
+RELATIONS: Implements Identifiable; dependency on DomainValidation.
+
+NAME: Intervention
+FILE: src/model/Intervention.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: - id: String [final]; - anomalyId: String [final]; - technician: String [final]; - startDate: String [final]; - endDate: String; - type: String; - description: String (initialized to "/"); - partsReplaced: String (initialized to "/"); - cost: String
+ENUM VALUES: —
+CONSTRUCTORS: + Intervention(id: String, anomalyId: String, technician: String, startDate: String)
+METHODS: + getId(): String; + getAnomalyId(): String; + getTechnician(): String; + getStartDate(): String; + getEndDate(): String; + getType(): String; + getDescription(): String; + getPartsReplaced(): String; + getCost(): String; + setReport(type: String, description: String, partsReplaced: String, cost: String, endDate: String): void; + static isValidType(type: String): boolean; + equals(other: Object): boolean; + hashCode(): int; + toString(): String
+RELATIONS: Implements Identifiable; dependency on DomainValidation.
+
+NAME: Inverter
+FILE: src/model/Inverter.java
+TYPE: class
+EXTENDS: Equipment
+IMPLEMENTS: —
+ATTRIBUTES: - type: String; - ratedPowerKw: double; - maxInputVoltage: double; - maxInputCurrent: double; - outputVoltage: double; - efficiency: double; - frequencyHz: double; - phases: int
+ENUM VALUES: —
+CONSTRUCTORS: + Inverter(id: String, name: String, installationId: String, status: boolean, lastMaintenanceDate: String, type: String, ratedPowerKw: double, maxInputVoltage: double, maxInputCurrent: double, outputVoltage: double, efficiency: double, frequencyHz: double, phases: int); + Inverter(id: String, name: String, installationId: String, status: boolean, lastMaintenanceDate: String, type: String, ratedPowerKw: double, maxInputVoltage: double, maxInputCurrent: double, outputVoltage: double, efficiency: double, frequencyHz: double); + Inverter(id: String, installationId: String, status: boolean, lastMaintenanceDate: String, type: String, ratedPowerKw: double, maxInputVoltage: double, maxInputCurrent: double, outputVoltage: double, efficiency: double, frequencyHz: double)
+METHODS: + getType(): String; + setType(type: String): void; + getRatedPowerKw(): double; + setRatedPowerKw(ratedPowerKw: double): void; + getMaxInputVoltage(): double; + setMaxInputVoltage(maxInputVoltage: double): void; + getMaxInputCurrent(): double; + setMaxInputCurrent(maxInputCurrent: double): void; + getOutputVoltage(): double; + setOutputVoltage(outputVoltage: double): void; + getEfficiency(): double; + setEfficiency(efficiency: double): void; + getFrequencyHz(): double; + getPhases(): int; + setPhases(phases: int): void; + setFrequencyHz(frequencyHz: double): void; + calculateMaxInputPower(): double; + calculateRatedOutputPowerW(): double; + isEfficiencyAcceptable(minimumEfficiency: double): boolean
+RELATIONS: Extends Equipment; dependency on DomainValidation.
+
+NAME: Metric
+FILE: src/model/Metric.java
+TYPE: enum
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - label: String [final]; - unit: Unit [final]
+ENUM VALUES: POWER_OUTPUT("POWER_OUTPUT", Unit.KILOWATT); ENERGY_PRODUCED("ENERGY_PRODUCED", Unit.KILOWATT_HOUR); VOLTAGE("VOLTAGE", Unit.VOLT); CURRENT("CURRENT", Unit.AMPERE); TEMPERATURE("TEMPERATURE", Unit.CELSIUS); BATTERY_LEVEL("BATTERY_LEVEL", Unit.PERCENT); GRID_FREQUENCY("GRID_FREQUENCY", Unit.HERTZ)
+CONSTRUCTORS: ~ Metric(label: String, unit: Unit)
+METHODS: + getLabel(): String; + getUnit(): Unit; + toString(): String
+RELATIONS: Association: stores a Unit per enum value.
+
+NAME: Panel
+FILE: src/model/Panel.java
+TYPE: class
+EXTENDS: Equipment
+IMPLEMENTS: —
+ATTRIBUTES: - ratedPowerW: double; - type: String; - voltageVmp: double; - currentImp: double; - openCircuitVoltage: double; - shortCircuitCurrent: double; - efficiency: double; - tilt: double
+ENUM VALUES: —
+CONSTRUCTORS: + Panel(id: String, name: String, installationId: String, status: boolean, lastMaintenanceDate: String, ratedPowerW: double, type: String, voltageVmp: double, currentImp: double, openCircuitVoltage: double, shortCircuitCurrent: double, efficiency: double, tilt: double); + Panel(id: String, installationId: String, status: boolean, lastMaintenanceDate: String, ratedPowerW: double, type: String, voltageVmp: double, currentImp: double, openCircuitVoltage: double, shortCircuitCurrent: double, efficiency: double, tilt: double)
+METHODS: + getRatedPowerW(): double; + setRatedPowerW(ratedPowerW: double): void; + getType(): String; + setType(type: String): void; + getVoltageVmp(): double; + setVoltageVmp(voltageVmp: double): void; + getCurrentImp(): double; + setCurrentImp(currentImp: double): void; + getOpenCircuitVoltage(): double; + setOpenCircuitVoltage(openCircuitVoltage: double): void; + getShortCircuitCurrent(): double; + setShortCircuitCurrent(shortCircuitCurrent: double): void; + getEfficiency(): double; + setEfficiency(efficiency: double): void; + getTilt(): double; + setTilt(tilt: double): void; + calculateMaximumPower(): double; + isEfficiencyAcceptable(minimumEfficiency: double): boolean; + isVoltageCompatible(maxVoltage: double): boolean
+RELATIONS: Extends Equipment; dependency on DomainValidation.
+
+NAME: Reading
+FILE: src/model/Reading.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: - id: String [final]; - equipmentId: String [final]; - metric: Metric [final]; - value: double [final]; - unit: Unit [final]; - dateTime: String [final]; - source: String [final]; - operator: String [final]
+ENUM VALUES: —
+CONSTRUCTORS: + Reading(id: String, equipmentId: String, metric: Metric, value: double, unit: Unit, dateTime: String, operator: String); + Reading(id: String, equipmentId: String, metric: Metric, value: double, unit: Unit, dateTime: String, source: String, operator: String); + Reading(id: String, equipmentId: String, metric: Metric, value: double, dateTime: String, operator: String); + Reading(id: String, equipmentId: String, metric: Metric, value: double, dateTime: String, source: String, operator: String)
+METHODS: + static of(id: String, equipmentId: String, metric: Metric, valueText: String, dateTime: String, operator: String): Reading; + static of(id: String, equipmentId: String, metric: Metric, valueText: String, dateTime: String, source: String, operator: String): Reading; - static requireMetric(metric: Metric): Metric; - static requireUnit(unit: Unit, metric: Metric): Unit; - static requireDateTime(value: String): String; + getId(): String; + getEquipmentId(): String; + getMetric(): Metric; + getValue(): double; + getUnit(): Unit; + getDateTime(): String; + getSource(): String; + getOperator(): String; + equals(o: Object): boolean; + hashCode(): int; + toString(): String
+RELATIONS: Implements Identifiable; association: fields hold Metric and Unit; dependency on DomainValidation.
+
+NAME: ReturnCheck
+FILE: src/model/ReturnCheck.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: - id: String [final]; - interventionId: String [final]; - checkDate: String [final]; - checker: String [final]; - result: boolean [final]; - readingId: String [final]; - comment: String [final]
+ENUM VALUES: —
+CONSTRUCTORS: + ReturnCheck(id: String, interventionId: String, checkDate: String, checker: String, result: boolean, readingId: String, comment: String)
+METHODS: + getId(): String; + getinteventionId(): String; + getcheckDate(): String; + getchecker(): String; + getresult(): boolean; + getnewReadingId(): String; + getcomment(): String; + toString(): String
+RELATIONS: Implements Identifiable; dependency on DomainValidation.
+
+NAME: Threshold
+FILE: src/model/Threshold.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: Identifiable
+ATTRIBUTES: - id: String [final]; - equipmentId: String [final]; - metric: Metric [final]; - minValue: double; - maxValue: double; - active: boolean
+ENUM VALUES: —
+CONSTRUCTORS: + Threshold(id: String, equipmentId: String, metric: Metric, minValue: double, maxValue: double, active: boolean)
+METHODS: + static of(id: String, equipmentId: String, metric: Metric, minText: String, maxText: String, active: boolean): Threshold; - static requireEquipmentId(equipmentId: String): String; - setRange(min: double, max: double): void; + getId(): String; + getEquipmentId(): String; + getMetric(): Metric; + getUnit(): Unit; + getMinValue(): double; + getMaxValue(): double; + isActive(): boolean; + activate(): void; + deactivate(): void; + update(minValue: double, maxValue: double): void; + isViolatedBy(value: double): boolean; + isExceeded(value: double): boolean; + equals(o: Object): boolean; + hashCode(): int; + toString(): String
+RELATIONS: Implements Identifiable; association: holds Metric; dependency on Unit and DomainValidation.
+
+NAME: Unit
+FILE: src/model/Unit.java
+TYPE: enum
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - symbol: String [final]
+ENUM VALUES: WATT("W"); KILOWATT("kW"); KILOWATT_HOUR("kWh"); VOLT("V"); AMPERE("A"); CELSIUS("°C"); PERCENT("%"); HERTZ("Hz")
+CONSTRUCTORS: ~ Unit(symbol: String)
+METHODS: + getSymbol(): String; + toString(): String
+RELATIONS: None.
+
+PACKAGE: exception
+
+NAME: AnomalyAlreadyClosedException
+FILE: src/exception/AnomalyAlreadyClosedException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + AnomalyAlreadyClosedException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: ClosureNotAllowedException
+FILE: src/exception/ClosureNotAllowedException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + ClosureNotAllowedException(message: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: DuplicateIdException
+FILE: src/exception/DuplicateIdException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + DuplicateIdException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: InvalidAnomalyException
+FILE: src/exception/InvalidAnomalyException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + InvalidAnomalyException(message: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: InvalidReadingException
+FILE: src/exception/InvalidReadingException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + InvalidReadingException(message: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: SolarException
+FILE: src/exception/SolarException.java
+TYPE: class
+EXTENDS: RuntimeException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + SolarException(message: String)
+METHODS: —
+RELATIONS: Extends RuntimeException.
+
+NAME: UnknownAnomalyException
+FILE: src/exception/UnknownAnomalyException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + UnknownAnomalyException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: UnknownEquipmentException
+FILE: src/exception/UnknownEquipmentException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + UnknownEquipmentException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: UnknownInstallationException
+FILE: src/exception/UnknownInstallationException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + UnknownInstallationException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+NAME: UnknownInterventionException
+FILE: src/exception/UnknownInterventionException.java
+TYPE: class
+EXTENDS: SolarException
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + UnknownInterventionException(id: String)
+METHODS: —
+RELATIONS: Extends SolarException.
+
+PACKAGE: repository
+
+NAME: AnomalyRepository
+FILE: src/repository/AnomalyRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final anomalys: ArrayList<Anomaly>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + AnomalyRepository(); + AnomalyRepository(dataDirectory: Path)
+METHODS: + addAnomaly(anomaly: Anomaly): void; + getAnomalyById(id: String): Anomaly; + findActive(equipmentId: String): Anomaly; + findActive(equipmentId: String, thresholdId: String): Anomaly; + nextId(): String; + getActive(): ArrayList<Anomaly>; + getAllAnomalys(): ArrayList<Anomaly>; + saveChanges(): void
+RELATIONS: Association: holds Anomaly objects and FileStorage; dependency on DuplicateIdException and DomainValidation.
+
+NAME: EquipmentRepository
+FILE: src/repository/EquipmentRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final equipmentList: ArrayList<Equipment>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + EquipmentRepository(); + EquipmentRepository(dataDirectory: Path)
+METHODS: + addEquipment(equipment: Equipment): void; + getEquipmentById(id: String): Equipment; + getAllEquipment(): ArrayList<Equipment>; + removeEquipmentById(id: String): void; + saveChanges(): void; - static writeEquipment(equipment: Equipment): ArrayList<String>; - static readEquipment(fields: ArrayList<String>): Equipment; - static isEquipmentType(value: String): boolean
+RELATIONS: Association: holds Equipment and FileStorage; dependency on Battery, Inverter, Panel, DuplicateIdException, UnknownEquipmentException.
+
+NAME: InstallationRepository
+FILE: src/repository/InstallationRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final installations: ArrayList<Installation>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + InstallationRepository(); + InstallationRepository(dataDirectory: Path)
+METHODS: + addInstallation(installation: Installation): void; + getInstallationById(id: String): Installation; + getAllInstallations(): ArrayList<Installation>; + removeInstallationById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds Installation and FileStorage; dependency on DuplicateIdException and UnknownInstallationException.
+
+NAME: InterventionRepository
+FILE: src/repository/InterventionRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final interventions: ArrayList<Intervention>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + InterventionRepository(); + InterventionRepository(dataDirectory: Path)
+METHODS: + addIntervention(intervention: Intervention): void; + getInterventionById(id: String): Intervention; + getAllInterventions(): ArrayList<Intervention>; + removeInterventionById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds Intervention and FileStorage; dependency on DuplicateIdException.
+
+NAME: ReadingRepository
+FILE: src/repository/ReadingRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final readings: ArrayList<Reading>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + ReadingRepository(); + ReadingRepository(dataDirectory: Path)
+METHODS: + addReading(reading: Reading): void; + getReadingById(id: String): Reading; + getAllReadings(): ArrayList<Reading>; + getReadingsByEquipmentId(equipmentId: String): ArrayList<Reading>; + getReadingsByEquipmentIdAndMetric(equipmentId: String, metric: Metric): ArrayList<Reading>; + removeReadingById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds Reading and FileStorage; dependency on Metric.
+
+NAME: ThresholdRepository
+FILE: src/repository/ThresholdRepository.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - static final FILE_NAME: String; - final thresholds: ArrayList<Threshold>; - final storage: FileStorage
+ENUM VALUES: —
+CONSTRUCTORS: + ThresholdRepository(); + ThresholdRepository(dataDirectory: Path)
+METHODS: + addThreshold(threshold: Threshold): void; + getThresholdById(id: String): Threshold; + getAllThresholds(): ArrayList<Threshold>; + getThresholdsByEquipmentId(equipmentId: String): ArrayList<Threshold>; + find(equipmentId: String, metric: Metric): Threshold; + getActiveThresholdsByEquipmentId(equipmentId: String): ArrayList<Threshold>; + removeThresholdById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds Threshold and FileStorage; dependency on Metric and DuplicateIdException.
+
+PACKAGE: service
+
+NAME: AnomalyService
+FILE: src/service/AnomalyService.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final anomalyRepository: AnomalyRepository; - final thresholdRepository: ThresholdRepository; - final readingRepository: ReadingRepository; - final equipmentRepository: EquipmentRepository
+ENUM VALUES: —
+CONSTRUCTORS: + AnomalyService(anomalyRepository: AnomalyRepository, thresholdRepository: ThresholdRepository, readingRepository: ReadingRepository, equipmentRepository: EquipmentRepository)
+METHODS: + checkReading(readingId: String): String; + addAnomaly(anomaly: Anomaly): void; + getAnomalyById(id: String): Anomaly; + closeAnomaly(id: String, closureDate: String): void; + getActiveAnomalies(): ArrayList<Anomaly>; + getAllAnomalys(): ArrayList<Anomaly>
+RELATIONS: Association: holds the four repository objects; dependency on Anomaly, Equipment, Reading, Threshold, DuplicateIdException, InvalidAnomalyException, InvalidReadingException, UnknownAnomalyException, UnknownEquipmentException.
+
+NAME: EquipmentService
+FILE: src/service/EquipmentService.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - repository: EquipmentRepository
+ENUM VALUES: —
+CONSTRUCTORS: + EquipmentService(repository: EquipmentRepository)
+METHODS: + addEquipment(equipment: Equipment): void; + getEquipmentById(id: String): Equipment; + getAllEquipment(): ArrayList<Equipment>; + removeEquipmentById(id: String): void; + equipmentStatus(id: String, status: boolean): void; + lastMaintenanceDate(id: String, lastMaintenanceDate: String): void; + calculateUsableCapacity(id: String): double; + calculateMaxChargePower(id: String): double; + calculateMaxDischargePower(id: String): double; + isCycleLimitReached(id: String): boolean; + calculateRemainingCycles(id: String): int; + getBatteryTemperature(id: String): double; + updateBatteryTemperature(id: String, temperature: double): void; + calculateMaximumPower(id: String): double; + isPanelEfficiencyAcceptable(id: String, minimumEfficiency: double): boolean; + isPanelVoltageCompatible(id: String, maxVoltage: double): boolean; + calculateMaxInputPower(id: String): double; + calculateRatedOutputPowerW(id: String): double; + isInverterEfficiencyAcceptable(id: String, minimumEfficiency: double): boolean
+RELATIONS: Association: holds EquipmentRepository; dependency on Battery, Equipment, Inverter, Panel.
+
+NAME: InstallationService
+FILE: src/service/InstallationService.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - repository: InstallationRepository
+ENUM VALUES: —
+CONSTRUCTORS: + InstallationService(repository: InstallationRepository)
+METHODS: + addInstallation(installation: Installation): void; + getInstallationById(id: String): Installation; + getAllInstallations(): ArrayList<Installation>; + removeInstallationById(id: String): void; + activateInstallation(id: String): void; + desactivateInstallation(id: String): void
+RELATIONS: Association: holds InstallationRepository; dependency on Installation.
+
+NAME: MaintenanceService
+FILE: src/service/MaintenanceService.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final interventionRepository: InterventionRepository
+ENUM VALUES: —
+CONSTRUCTORS: + MaintenanceService(interventionRepository: InterventionRepository)
+METHODS: + addIntervention(intervention: Intervention): void; + getInterventionById(id: String): Intervention; + getAllInterventions(): ArrayList<Intervention>; + removeInterventionById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds InterventionRepository; dependency on Intervention, DuplicateIdException, UnknownInterventionException.
+
+NAME: ReadingService
+FILE: src/service/ReadingService.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - readingRepository: ReadingRepository; - thresholdRepository: ThresholdRepository; - equipmentRepository: EquipmentRepository; - AnomalyService: AnomalyService; - lastAnomalyCheckResult: String
+ENUM VALUES: —
+CONSTRUCTORS: + ReadingService(readingRepository: ReadingRepository, thresholdRepository: ThresholdRepository, equipmentRepository: EquipmentRepository, anomalyService: AnomalyService)
+METHODS: + addReading(id: String, equipmentId: String, metric: Metric, valueText: String, dateTime: String, operator: String): Reading; + addReading(id: String, equipmentId: String, metric: Metric, valueText: String, dateTime: String, source: String, operator: String): Reading; + getLastAnomalyCheckResult(): String; + getReadingById(id: String): Reading; + getAllReadings(): ArrayList<Reading>; + getReadingsByEquipment(equipmentId: String): ArrayList<Reading>; + getReadingsByEquipmentAndMetric(equipmentId: String, metric: Metric): ArrayList<Reading>; + getTriggeredThresholds(reading: Reading): ArrayList<Threshold>; + removeReading(id: String): void; - requireEquipmentExists(equipmentId: String): void
+RELATIONS: Association: holds ReadingRepository, ThresholdRepository, EquipmentRepository and AnomalyService; dependency on Metric, Reading, Threshold, DuplicateIdException, InvalidReadingException, SolarException, UnknownEquipmentException.
+
+PACKAGE: storage
+
+NAME: DataFiles
+FILE: src/storage/DataFiles.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: + static final INSTALLATIONS: String; + static final EQUIPMENT: String; + static final READINGS: String; + static final THRESHOLDS: String; + static final ANOMALIES: String; + static final INTERVENTIONS: String; + static final RETURN_CHECKS: String
+ENUM VALUES: —
+CONSTRUCTORS: - DataFiles()
+METHODS: + static all(): List<String>
+RELATIONS: Dependency on List.
+
+NAME: FileAnomalyRepository
+FILE: src/storage/FileAnomalyRepository.java
+TYPE: final class
+EXTENDS: repository.AnomalyRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileAnomalyRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.AnomalyRepository.
+
+NAME: FileEquipmentRepository
+FILE: src/storage/FileEquipmentRepository.java
+TYPE: final class
+EXTENDS: repository.EquipmentRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileEquipmentRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.EquipmentRepository.
+
+NAME: FileInstallationRepository
+FILE: src/storage/FileInstallationRepository.java
+TYPE: final class
+EXTENDS: repository.InstallationRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileInstallationRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.InstallationRepository.
+
+NAME: FileInterventionRepository
+FILE: src/storage/FileInterventionRepository.java
+TYPE: final class
+EXTENDS: repository.InterventionRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileInterventionRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.InterventionRepository.
+
+NAME: FileReadingRepository
+FILE: src/storage/FileReadingRepository.java
+TYPE: final class
+EXTENDS: repository.ReadingRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileReadingRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.ReadingRepository.
+
+NAME: FileReturnCheckRepository
+FILE: src/storage/FileReturnCheckRepository.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final storage: FileStorage; - final returnChecks: ArrayList<ReturnCheck>
+ENUM VALUES: —
+CONSTRUCTORS: + FileReturnCheckRepository(directory: Path)
+METHODS: + addReturnCheck(returnCheck: ReturnCheck): void; + getReturnCheckById(id: String): ReturnCheck; + getAllReturnChecks(): ArrayList<ReturnCheck>; + removeReturnCheckById(id: String): void; + saveChanges(): void
+RELATIONS: Association: holds FileStorage and ReturnCheck objects; dependency on DataFiles.
+
+NAME: FileStorage
+FILE: src/storage/FileStorage.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final directory: Path
+ENUM VALUES: —
+CONSTRUCTORS: + FileStorage(directory: Path)
+METHODS: + readRecords(fileName: String): ArrayList<ArrayList<String>>; + writeRecords(fileName: String, records: ArrayList<ArrayList<String>>): void; + static readRecords(path: Path): List<List<String>>; + static writeRecords(path: Path, records: List<List<String>>): void; + static writeAll(files: Map<Path, List<List<String>>>): void; + static requireFieldCount(fields: ArrayList<String>, expected: int, location: String): void; + static parseBoolean(text: String, fieldName: String, location: String): boolean; + static parseDouble(text: String, fieldName: String, location: String): double; + static parseInt(text: String, fieldName: String, location: String): int; - resolve(fileName: String): Path; - static move(temporary: Path, target: Path): void
+RELATIONS: Dependency on TextCodec.
+
+NAME: FileThresholdRepository
+FILE: src/storage/FileThresholdRepository.java
+TYPE: final class
+EXTENDS: repository.ThresholdRepository
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: + FileThresholdRepository(dataDirectory: Path)
+METHODS: —
+RELATIONS: Extends repository.ThresholdRepository.
+
+NAME: RelationshipRestorer
+FILE: src/storage/RelationshipRestorer.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: - RelationshipRestorer()
+METHODS: + static require(reference: Optional<T>, type: String, id: String, owner: String): T
+RELATIONS: No references to other project types; uses Optional<T>.
+
+NAME: StorageInitializer
+FILE: src/storage/StorageInitializer.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: - StorageInitializer()
+METHODS: + static initialize(directory: Path): void
+RELATIONS: Dependency on DataFiles.
+
+NAME: TextCodec
+FILE: src/storage/TextCodec.java
+TYPE: final class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: - TextCodec()
+METHODS: + static encode(fields: List<String>): String; + static decode(record: String, location: String): List<String>
+RELATIONS: None.
+
+NAME: TextFileRepository<T extends Identifiable>
+FILE: src/storage/TextFileRepository.java
+TYPE: abstract class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final file: Path; - final records: ArrayList<T>
+ENUM VALUES: —
+CONSTRUCTORS: # TextFileRepository(directory: Path, fileName: String)
+METHODS: # abstract toFields(entity: T): List<String>; # abstract fromFields(fields: List<String>, location: String): T; # abstract expectedFieldCount(): int; + findAll(): ArrayList<T>; + findById(id: String): Optional<T>; + add(entity: T): void; + removeById(id: String): void; + flush(): void; - load(): void
+RELATIONS: Dependency on Identifiable and FileStorage.
+
+PACKAGE: ui
+
+NAME: AnomalyMenu
+FILE: src/ui/AnomalyMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final anomalyService: AnomalyService
+ENUM VALUES: —
+CONSTRUCTORS: + AnomalyMenu(scanner: Scanner, anomalyService: AnomalyService)
+METHODS: + run(): void; - printMenu(): void; - checkReading(): void; - printAnomalies(anomalies: ArrayList<Anomaly>): void; - ask(label: String): String; - askReadingId(): String
+RELATIONS: Association: holds AnomalyService; dependency on Anomaly, DomainValidation, SolarException.
+
+NAME: DemoScenario
+FILE: src/ui/DemoScenario.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final installationService: InstallationService; - final equipmentService: EquipmentService; - final readingService: ReadingService; - final anomalyService: AnomalyService; - final maintenanceService: MaintenanceService; - final thresholdRepository: ThresholdRepository; - lastReadingWasNew: boolean
+ENUM VALUES: —
+CONSTRUCTORS: + DemoScenario(installationService: InstallationService, equipmentService: EquipmentService, readingService: ReadingService, anomalyService: AnomalyService, maintenanceService: MaintenanceService, thresholdRepository: ThresholdRepository)
+METHODS: + run(): void; - addReading(id: String, equipmentId: String, metric: Metric, value: String, dateTime: String): Reading; - printAnomalyResult(reading: Reading): void
+RELATIONS: Association: holds all six injected service/repository objects; dependency on DuplicateIdException, SolarException, Anomaly, Inverter, Installation, Metric, Reading, Threshold.
+
+NAME: EquipmentMenu
+FILE: src/ui/EquipmentMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final equipmentService: EquipmentService; - final thresholdRepository: ThresholdRepository
+ENUM VALUES: —
+CONSTRUCTORS: + EquipmentMenu(scanner: Scanner, equipmentService: EquipmentService, thresholdRepository: ThresholdRepository)
+METHODS: + run(): void; - printMenu(): void; - addEquipment(): void; - configureThresholdsForEquipment(equipmentId: String): void; - addThresholdForEquipment(equipmentId: String): void; - hasActiveThresholdForMetric(equipmentId: String, metric: Metric): boolean; - askThresholdId(): String; - askMetric(): Metric; - askYesNo(label: String): boolean; - askEquipmentType(id: String, installationId: String, status: boolean, lastMaintenanceDate: String): Equipment; - askBattery(id: String, installationId: String, status: boolean, lastMaintenanceDate: String): Battery; - askPanel(id: String, installationId: String, status: boolean, lastMaintenanceDate: String): Panel; - askInverter(id: String, installationId: String, status: boolean, lastMaintenanceDate: String): Inverter; - findEquipmentById(): void; - removeEquipment(): void; - printEquipments(equipments: ArrayList<Equipment>): void; - describe(equipment: Equipment): String; - ask(label: String): String; - askInt(label: String): int; - askDouble(label: String): double; - askBoolean(label: String): boolean; - askEquipmentId(): String; - equipmentExists(id: String): boolean
+RELATIONS: Association: holds EquipmentService and ThresholdRepository; dependency on Battery, DomainValidation, Equipment, Inverter, Metric, Panel, Threshold, SolarException.
+
+NAME: InstallationMenu
+FILE: src/ui/InstallationMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final installationService: InstallationService
+ENUM VALUES: —
+CONSTRUCTORS: + InstallationMenu(scanner: Scanner, installationService: InstallationService)
+METHODS: + run(): void; - printMenu(): void; - addInstallation(): void; - findInstallationById(): void; - removeInstallation(): void; - activateInstallation(): void; - deactivateInstallation(): void; - printInstallations(installations: Collection<Installation>): void; - format(installation: Installation): String; - askInstallationId(): String; - askCapacity(): double; - ask(label: String): String
+RELATIONS: Association: holds InstallationService; dependency on DomainValidation, Installation, SolarException.
+
+NAME: MainMenu
+FILE: src/ui/MainMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final installationService: InstallationService; - final equipmentService: EquipmentService; - final readingService: ReadingService; - final anomalyService: AnomalyService; - final maintenanceService: MaintenanceService; - final thresholdRepository: ThresholdRepository
+ENUM VALUES: —
+CONSTRUCTORS: + MainMenu(installationService: InstallationService, equipmentService: EquipmentService, readingService: ReadingService, anomalyService: AnomalyService, maintenanceService: MaintenanceService, thresholdRepository: ThresholdRepository)
+METHODS: + start(): void
+RELATIONS: Association: holds the six injected service/repository objects; dependency on AnomalyMenu, DemoScenario, EquipmentMenu, InstallationMenu, MaintenanceMenu, ReadingMenu.
+
+NAME: MaintenanceMenu
+FILE: src/ui/MaintenanceMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final maintenanceService: MaintenanceService; - final anomalyService: AnomalyService
+ENUM VALUES: —
+CONSTRUCTORS: + MaintenanceMenu(scanner: Scanner, maintenanceService: MaintenanceService, anomalyService: AnomalyService)
+METHODS: + run(): void; - printMenu(): void; - addIntervention(): void; - printInterventions(interventions: ArrayList<Intervention>): void; - recordReport(): void; - closeAnomaly(): void; - ask(label: String): String; - askDate(label: String): String; - askValid(label: String, validator: UnaryOperator<String>): String
+RELATIONS: Association: holds MaintenanceService and AnomalyService; dependency on DomainValidation, Intervention, SolarException.
+
+NAME: ReadingMenu
+FILE: src/ui/ReadingMenu.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: - final scanner: Scanner; - final readingService: ReadingService
+ENUM VALUES: —
+CONSTRUCTORS: + ReadingMenu(scanner: Scanner, readingService: ReadingService)
+METHODS: + run(): void; - printMenu(): void; - addReading(): void; - findReadingById(): void; - listByEquipment(): void; - listByEquipmentAndMetric(): void; - removeReading(): void; - printReadings(readings: ArrayList<Reading>): void; - askMetric(): Metric; - ask(label: String): String; - askReadingId(): String; - askEquipmentId(): String
+RELATIONS: Association: holds ReadingService; dependency on DomainValidation, Metric, Reading, SolarException.
+
+PACKAGE: default (Main.java has no package declaration)
+
+NAME: Main
+FILE: src/Main.java
+TYPE: class
+EXTENDS: —
+IMPLEMENTS: —
+ATTRIBUTES: —
+ENUM VALUES: —
+CONSTRUCTORS: No constructor is declared in source.
+METHODS: + static main(args: String[]): void
+RELATIONS: Dependency on InstallationRepository, EquipmentRepository, ReadingRepository, ThresholdRepository, AnomalyRepository, InterventionRepository, InstallationService, EquipmentService, AnomalyService, ReadingService, MaintenanceService, MainMenu.
+
+COUNT
+Types reported: 56
+.java files under src/: 56
+The source tree contains one top-level type per Java file; no record types were found.

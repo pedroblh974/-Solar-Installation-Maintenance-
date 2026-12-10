@@ -57,12 +57,7 @@ public class AnomalyMenu {
     }
 
     private void checkReading() {
-<<<<<<< HEAD
-        System.out.print("Reading ID (RD-...): ");
-        String readingId = scanner.nextLine().trim();
-=======
         String readingId = askReadingId();
->>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
         String result = anomalyService.checkReading(readingId);
         if (result == null || result.isEmpty()) {
             System.out.println("No anomaly triggered.");
@@ -71,20 +66,7 @@ public class AnomalyMenu {
         }
     }
 
-<<<<<<< HEAD
-    private void closeAnomaly() {
-        System.out.print("Anomaly ID (AN-...): ");
-        String id = scanner.nextLine().trim();
-        System.out.print("Closure date (yyyy-MM-dd): ");
-        String date = scanner.nextLine().trim();
-        anomalyService.closeAnomaly(id, date);
-        System.out.println("Anomaly closed.");
-    }
-
-    private void printList(ArrayList<Anomaly> anomalies) {
-=======
     private void printAnomalies(ArrayList<Anomaly> anomalies) {
->>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
         if (anomalies.isEmpty()) {
             System.out.println("No anomalies found.");
             return;

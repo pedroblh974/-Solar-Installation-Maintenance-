@@ -67,18 +67,11 @@ public class MaintenanceMenu {
     }
 
     private void addIntervention() {
-<<<<<<< HEAD
-        System.out.print("Intervention ID (IN-...): ");
-        String id = scanner.nextLine().trim();
-        System.out.print("Anomaly ID(AN-...): ");
-        String anomalyId = scanner.nextLine().trim();
-=======
         String id = askValid("Intervention id (INT-...)", DomainValidation::requireInterventionId);
         String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
         String technician = askValid("Technician",
                 value -> DomainValidation.requireText(value, "Technician"));
         String startDate = askDate("Start date");
->>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
 
         maintenanceService.addIntervention(
                 new Intervention(id, anomalyId, technician, startDate));
@@ -119,15 +112,8 @@ public class MaintenanceMenu {
     }
 
     private void closeAnomaly() {
-<<<<<<< HEAD
-        System.out.print("Anomaly ID(AN-...): ");
-        String anomalyId = scanner.nextLine().trim();
-        System.out.print("Closure date (yyyy-MM-dd): ");
-        String closureDate = scanner.nextLine().trim();
-=======
         String anomalyId = askValid("Anomaly id (AN-...)", DomainValidation::requireAnomalyId);
         String closureDate = askDate("Closure date");
->>>>>>> 08d3f3a61e649df56d14fbe28809c4448af1358b
         anomalyService.closeAnomaly(anomalyId, closureDate);
         System.out.println("Anomaly closed.");
     }
