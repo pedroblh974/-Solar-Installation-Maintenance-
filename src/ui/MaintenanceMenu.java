@@ -4,7 +4,6 @@ import exception.SolarException;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.function.UnaryOperator;
-
 import model.DomainValidation;
 import model.Intervention;
 import service.AnomalyService;

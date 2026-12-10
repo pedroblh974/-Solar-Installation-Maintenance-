@@ -1,2 +1,0 @@
-AN-1|EQ-214|RD-214|TH-214|Température (°C) = 110.0 °C (Threshold{id='TH-214', equipmentId='EQ-214', metric=TEMPERATURE, min=10.0, max=90.0 °C, active=true})|2025-08-14||active
-AN-2|EQ-008|RD-004|TH-003|TEMPERATURE (°C) = 90.0 °C (Threshold{id='TH-003', equipmentId='EQ-008', metric=TEMPERATURE, min=10.0, max=50.0 °C, active=true})|2026-12-10|2026-12-10|closed

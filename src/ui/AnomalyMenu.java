@@ -3,7 +3,6 @@ package ui;
 import exception.SolarException;
 import java.util.ArrayList;
 import java.util.Scanner;
-
 import model.Anomaly;
 import model.DomainValidation;
 import service.AnomalyService;
